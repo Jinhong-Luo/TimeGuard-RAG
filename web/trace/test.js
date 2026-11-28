@@ -103,7 +103,7 @@ const dataJs = fs.readFileSync(path.join(__dirname, "dist", "data.js"), "utf8");
 const byId = {};
 const el = id => byId[id] || (byId[id] = Object.assign(new Node("div"), { id }));
 const html = new Node("html");
-["picker", "picker-toggle", "picker-count", "f-text", "f-split", "f-type", "f-company", "f-cmp", "list", "list-count", "detail", "detail-body", "pos", "jumps", "prev", "next"].forEach(id => html.appendChild(el(id)));
+["picker", "picker-toggle", "picker-count", "f-text", "f-split", "f-type", "f-company", "f-cmp", "list", "list-count", "detail", "detail-body", "pos", "user-view", "prev", "next"].forEach(id => html.appendChild(el(id)));
 const traceData = new Node("script"); traceData.id = "trace-data";
 const win = { innerWidth: 1600, addEventListener() {}, scrollTo() {}, pageYOffset: 0 };
 const sandbox = {
@@ -131,9 +131,24 @@ const joint = a => { const j = a.judge; return (j.answer_correct === false || j.
 const setVal = (id, v, evt) => { byId[id].value = v; (byId[id].listeners[evt] || []).forEach(f => f({ target: byId[id] })); };
 
 try {
+  const askPage = fs.readFileSync(path.join(__dirname, "dist", "ask.html"), "utf8");
+  const askData = JSON.parse(askPage.match(/<script id="ask-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  ok("用户页只展示本题的增强版历史回答和实际引用", askData.length === IDS.length && new Set(askData.map(q => q.id)).size === IDS.length &&
+    askData.every(q => {
+      const a = D.questions[q.id].arms.A1;
+      const nums = new Set([...a.answer.matchAll(/\[(?:ID:)?([0-9]+)\]/g)].map(m => Number(m[1])));
+      const cited = a.blocks.filter(b => nums.has(b.n));
+      return q.q === D.questions[q.id].q && q.answer === a.answer && !("judge" in q || "dataset" in q) &&
+        cited.length === Object.keys(q.sources).length && cited.every(b => {
+          const source = q.sources[b.n];
+          return source && source.doc === b.doc && source.text === (b.received_text || "") &&
+            (!source.text || b.delivered);
+        });
+    }));
   ok("题库列出全部 150 题", rows().length === 150, rows().length);
   ok("默认选中 01079", rowOf("financebench_id_01079").classes.has("sel"));
-  ok("每道题的列表行都带两组的判定标记", rows().every(r => r.querySelectorAll(".vline").length === 2 && r.querySelectorAll(".chip").length === 4));
+  ok("首屏只打开回答，原版和增强版均有结果", !byId["step-answer"].hidden && byId["step-search"].hidden &&
+    byId["detail-body"].querySelectorAll(".result-line").length === 2);
 
   // 筛选
   setVal("f-split", "dev", "change");
@@ -256,6 +271,7 @@ try {
   onClick({ target: { closest: sel => sel === ".cite[data-n]" ? cite : "[data-arm]" ? host : null } });
   const blk = byId["blk-A1-" + n];
   ok("点引用编号 [" + n + "] → 对应的证据块被高亮", !!(blk && blk.classes.has("flash")));
+  ok("点引用切换到证据环节", !byId["step-blocks"].hidden && byId["step-answer"].hidden);
 
   ok("统计:增强回退 " + stats.fell + " 题、补搜 " + stats.sup + " 题、采用事实筛选 " + stats.factSelect + " 题、澄清 " + stats.clarify + " 题、评分失败 " + stats.judgeFailed + " 题", stats.fell === 15 && stats.sup === 34 && stats.factSelect === 45 && stats.clarify === 3 && stats.judgeFailed === 10);
   ok("统计:证据块共 " + stats.blocks + " 块,完整送达 " + stats.delivered + ",未完整送达 " + stats.notDelivered + ",送达但与原文对不上 " + stats.edited, stats.blocks === stats.delivered + stats.notDelivered);

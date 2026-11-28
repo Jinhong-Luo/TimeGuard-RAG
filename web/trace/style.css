@@ -78,6 +78,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .qcard-top .right{margin-left:auto;font-size:.85rem;color:var(--muted)}
 .qtext{font-size:1.12rem;line-height:1.5;margin:0 0 10px}
 .qtext.zh{font-size:.95rem;color:var(--muted);margin-top:-6px}
+.filter-more summary,.more-info summary{cursor:pointer;font-weight:650}
+.filter-more summary{font-size:.86rem;margin:4px 0;color:var(--accent)}
+.result-strip,.result-line,.stage-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.result-strip{gap:12px 30px;padding:8px 4px 16px}
+.result-line b{margin-right:4px}
+.stage-nav{padding:8px;background:#e4ede7;border-radius:10px;margin-bottom:10px}
+#jumps.stage-nav{display:flex}
+.stage-nav .btn{background:transparent;border-color:transparent}
+.stage-nav .btn[aria-pressed=true]{background:var(--dark);color:white}
+.more-info{margin-top:14px}
+.detail-body:has(.stage-nav){padding-bottom:40px}
+.qrow-top{font-size:.85rem;color:var(--muted)}
 .refbox{border-left:3px solid #83b39e;padding:2px 0 2px 12px}
 .refbox .ans-md p{margin:4px 0}
 .evd{margin-top:6px;font-size:.9rem}

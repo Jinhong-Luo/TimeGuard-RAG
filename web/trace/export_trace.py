@@ -181,6 +181,9 @@ def main():
                     "shown": bool(c)}
             if h in dup:
                 item["dup"] = True
+            if (rec.get("pair_arm") == "A1" and item["delivered"] and c.get("id") == loc.get("id")
+                    and c.get("document_id") == loc.get("document_id")):
+                item["received_text"] = c.get("content")
             blocks.append(item)
             by_identity[(loc.get("document_id"), loc.get("id"))] = i + 1
         enh = dict(a0.get("enhancement") or {})

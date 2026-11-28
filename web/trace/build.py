@@ -11,6 +11,8 @@ import hashlib
 import io
 import json
 import os
+from pathlib import Path
+import re
 import sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
@@ -57,7 +59,8 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tpl = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
-    app = open(os.path.join(HERE, "app.js"), encoding="utf-8").read()
+    shared = Path(HERE, "markdown.js").read_text(encoding="utf-8") + "\n"
+    app = shared + Path(HERE, "app.js").read_text(encoding="utf-8")
     for marker in ("<!--STYLE-->", "<!--DATA-->", "<!--APP-->"):
         if tpl.count(marker) != 1:
             raise SystemExit(f"模板里应当恰好有一个 {marker}")
@@ -69,7 +72,7 @@ def main():
         f.write(single)
 
     os.makedirs(DIST, exist_ok=True)
-    dev = (tpl.replace("<!--STYLE-->", '<link rel="stylesheet" href="style.css">')
+    dev = (tpl.replace("TimeGuard-RAG-财报问答.html", "ask.html").replace("<!--STYLE-->", '<link rel="stylesheet" href="style.css">')
               .replace("<!--DATA-->", '<script src="data.js"></script>')
               .replace("<!--APP-->", '<script src="app.js"></script>'))
     with open(os.path.join(DIST, "index.html"), "w", encoding="utf-8", newline="\n") as f:
@@ -80,6 +83,33 @@ def main():
         f.write(app)
     with open(os.path.join(DIST, "data.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write("window.TRACE_DATA=" + payload + ";")
+
+    # 用户页面仅嵌入增强版回答及其实际引用编号，不嵌入参考答案或评测轨迹。
+    public = []
+    for ident, q in data["questions"].items():
+        arm = q["arms"]["A1"]
+        numbers = {int(n) for n in re.findall(r"\[(?:ID:)?([0-9]+)\]", arm["answer"] or "")}
+        sources = {}
+        for b in arm["blocks"]:
+            if b["n"] not in numbers:
+                continue
+            text = b.get("received_text")
+            if text:
+                notice = "本次回答收到的财报摘录。"
+                if b.get("check") not in ("intact", "verbatim_excerpt", "native_table_view"):
+                    notice += "冻结记录未确认它与索引原文的对应关系。"
+            else:
+                notice = "此编号的完整实收摘录无法从本次记录确认。"
+            sources[b["n"]] = dict(doc=b["doc"] or "未知报告", pages=b["pages"] or [], notice=notice, text=text or "")
+        public.append(dict(id=ident, q=q["q"], company=data["dataset"][ident]["company"],
+                           answer=arm["answer"], sources=sources))
+    ask_json = json.dumps(public, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    ask = (Path(HERE, "ask.html").read_text(encoding="utf-8")
+           .replace("<!--STYLE-->", "<style>" + Path(HERE, "ask.css").read_text(encoding="utf-8") + "</style>")
+           .replace("<!--APP-->", "<script>" + shared + Path(HERE, "ask.js").read_text(encoding="utf-8") + "</script>")
+           .replace("<!--DATA-->", '<script id="ask-data" type="application/json">' + ask_json + "</script>"))
+    Path(HERE, "..", "TimeGuard-RAG-财报问答.html").write_text(ask, encoding="utf-8")
+    Path(DIST, "ask.html").write_text(ask.replace('href="TimeGuard-RAG-逐题回放.html"', 'href="index.html"'), encoding="utf-8")
 
     def joint(arm):
         x, y = arm["judge"].get("answer_correct"), arm["judge"].get("citation_support")

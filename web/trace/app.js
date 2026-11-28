@@ -72,60 +72,6 @@
   function delivered(arm) { return arm.blocks.filter(function (b) { return b.delivered; }).length; }
 
   /* ------------------------------------------------------------ 极简 Markdown(先转义) */
-  var CITE = /\[(?:ID:)?([0-9]+)\]/g;
-  function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function inline(s) {
-    var t = esc(s);
-    t = t.replace(/`([^`]+)`/g, function (m, c) { return "<code>" + c + "</code>"; });
-    t = t.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-    t = t.replace(CITE, function (m, n) { return '<span class="cite" data-n="' + n + '" role="button" tabindex="0">[' + n + "]</span>"; });
-    return t;
-  }
-  function cellsOf(r) {
-    return r.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(function (c) { return c.trim().replace(/\\\|/g, "|"); });
-  }
-  function isSep(c) { return /^:?-{2,}:?$/.test(c); }
-  function tableHtml(rows) {
-    var body = rows.map(cellsOf).filter(function (cs) { return !cs.every(isSep); });
-    if (!body.length) return "";
-    var w = body[0].length, out = '<div class="tw"><table><thead><tr>';
-    body[0].forEach(function (c) { out += "<th>" + inline(c) + "</th>"; });
-    out += "</tr></thead><tbody>";
-    body.slice(1).forEach(function (r) {
-      out += "<tr>";
-      for (var i = 0; i < w; i++) out += "<td>" + inline(r[i] || "") + "</td>";
-      out += "</tr>";
-    });
-    return out + "</tbody></table></div>";
-  }
-  function md(src) {
-    var lines = String(src || "").replace(/\r\n?/g, "\n").split("\n"), out = [], para = [], i = 0, m;
-    function flush() { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } }
-    // 表格行:一行里至少两个竖线,首尾的竖线可以省略(模型的输出两种写法都有)。只有一个竖线的多半是正文里的"a | b",不当表格。
-    function isRow(l) {
-      var cells = l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); });
-      return cells.length >= 3 && cells.filter(Boolean).length >= 2;
-    }
-    while (i < lines.length) {
-      var line = lines[i];
-      if (!line.trim()) { flush(); i++; continue; }
-      if (isRow(line)) { flush(); var rows = []; while (i < lines.length && isRow(lines[i])) rows.push(lines[i++]); out.push(tableHtml(rows)); continue; }
-      if ((m = line.match(/^\s{0,3}(#{1,6})\s+(.*)$/))) { flush(); out.push("<h4>" + inline(m[2]) + "</h4>"); i++; continue; }
-      if (/^\s*([-*•]|\d+[.)])\s+/.test(line)) {
-        flush();
-        var ordered = /^\s*\d+[.)]\s+/.test(line), items = [];
-        while (i < lines.length && (m = lines[i].match(/^\s*(?:([-*•])|(\d+[.)]))\s+(.*)$/))) { items.push("<li>" + inline(m[3]) + "</li>"); i++; }
-        out.push(ordered ? "<ol>" + items.join("") + "</ol>" : "<ul>" + items.join("") + "</ul>");
-        continue;
-      }
-      para.push(line.trim()); i++;
-    }
-    flush();
-    return out.join("");
-  }
-
   /* ------------------------------------------------------------ 题库 */
   function cmpOf(q) {
     var a = joint(q.arms[A0]), b = joint(q.arms[A1]);
@@ -158,13 +104,10 @@
   }
   function rowFor(id) {
     var q = QS[id], d = DS[id] || {};
-    function vline(key, label) { var j = q.arms[key].judge || {}; return h("span", { class: "vline" }, h("i", null, label), chip("答", j.answer_correct), chip("引", j.citation_support)); }
     var row = h("button", { type: "button", class: "qrow" + (id === state.qid ? " sel" : ""), "aria-pressed": id === state.qid ? "true" : "false",
       onclick: function () { select(id, true); } },
-      h("div", { class: "qrow-top" }, h("span", { class: "qid" }, "#" + shortId(id)), h("span", { class: "tag" }, SPLIT[q.split] || q.split), d.type ? h("span", { class: "tag" }, TYPE[d.type] || d.type) : null),
-      h("div", { class: "qrow-v" }, vline(A0, "原"), vline(A1, "增")),
-      h("div", { class: "qrow-q" }, q.q || ""),
-      h("div", { class: "qrow-meta" }, [d.company, d.doc].filter(Boolean).join(" · ")));
+      h("div", { class: "qrow-top" }, h("span", { class: "qid" }, "#" + shortId(id)), d.company),
+      h("div", { class: "qrow-q" }, q.q || ""));
     row.dataset.id = id;
     return row;
   }
@@ -193,9 +136,7 @@
         h("span", { class: "tag" }, SPLIT[q.split] || q.split),
         d.type ? h("span", { class: "tag" }, TYPE[d.type] || d.type) : null,
         d.reasoning ? h("span", { class: "tag" }, d.reasoning) : null),
-      h("strong", null, "用户输入 · 作答系统只收到下面这道题"),
       h("p", { class: "qtext" }, q.q || ""),
-      h("p", { class: "muted" }, "题干在实验前已经固定。两个版本各自从这句话出发查财报、写回答。展开下方材料，可以用裁判看到的答案和出处做对照。"),
       h("details", { class: "refbox" },
         h("summary", { class: "ref-label" }, "查看评分用的固定材料 · 参考答案和人工标注证据"),
         h("p", null, [d.company, d.doc].filter(Boolean).join(" · ")),
@@ -425,7 +366,7 @@
   }
   function answerBox(arm, key) {
     if (!arm.answer) return h("p", { class: "empty" }, "没有回答。");
-    var m = (arm.judge || {}).mapping || {}, body = h("div", { class: "ans-md", html: md(arm.answer) }), bad = 0;
+    var m = (arm.judge || {}).mapping || {}, body = h("div", { class: "ans-md", html: window.renderFinancialAnswer(arm.answer) }), bad = 0;
     body.querySelectorAll(".cite[data-n]").forEach(function (el) {
       var n = +el.getAttribute("data-n"), b = arm.blocks[n - 1];
       if (m.mapping_status && isUnmapped(m, n)) { el.classList.add("bad"); el.title = "裁判没能把它对回原文:" + citeReason(arm, n); bad++; }
@@ -494,6 +435,7 @@
     return h("details", { class: "overview" },
       h("summary", null, "实验概况:答对且引用支持 " + a.joint_pass + "/150 → " + b.joint_pass + "/150;答案正确 " + a.answer_pass + "/150 → " + b.answer_pass + "/150。点开看分组和条件"),
       h("div", { class: "ov-body" },
+        META.run === "financebench-openai-20261125-v2" ? h("p", null, "本页按冻结评分展示。后续离线复核在增强组另确认了 19 道答对且引用支持的题，补核口径为 89/150。原版尚未做同等语义复核。") : null,
         h("p", null, "增强版答对 " + b.answer_pass + " 题（" + (100*b.answer_pass/b.denominator).toFixed(1) + "%），其中实际引用也支持答案的有 " + b.joint_pass + " 题（占全部题目的 " + (100*b.joint_pass/b.denominator).toFixed(1) + "%）。两次都用全部 " + b.denominator + " 题作分母。"),
         h("p", null, "增强版答对的题里，还有 " + unsupported + " 题引用不足，" + (b.answer_pass - b.joint_pass - unsupported) + " 题的引用无法判断。"),
         h("table", { class: "ov" }, h("thead", null, h("tr", null, ["分组", "题数", "答对且引用支持(原版 → 增强版)", "其中无法判断(原版 / 增强版)", "答案正确(原版 → 增强版)", "引用支持(原版 → 增强版)", "两组都有明确判定的题对(升 / 降)"].map(function (t) { return h("th", null, t); }))), tb),
@@ -535,22 +477,43 @@
     document.getElementById("pos").textContent = (pos >= 0 ? "当前筛选第 " + (pos + 1) + " / " + state.visible.length + " 题" : "这道题不在当前筛选结果里") + " · " + shortId(state.qid);
     document.getElementById("prev").disabled = pos <= 0;
     document.getElementById("next").disabled = pos < 0 || pos >= state.visible.length - 1;
+    var userView = document.getElementById("user-view");
+    userView.setAttribute("href", (userView.getAttribute("href") || "").split("#")[0] + "#q=" + q.id);
+    var jumps = h("nav", { id: "jumps", class: "stage-nav", "aria-label": "选择回放环节" });
+    STEPS.forEach(function (s) {
+      jumps.append(h("button", { class: "btn", type: "button", "aria-controls": "step-" + s[0],
+        onclick: function () { jump(s[0]); } }, s[1]));
+    });
+    function result(arm, name) {
+      return h("div", {class: "result-line"}, h("b", null, name),
+        h("span", {class:"badge " + vc(arm.judge.answer_correct)}, "答案" + vt(arm.judge.answer_correct, "正确", "错误")),
+        h("span", {class:"badge " + vc(arm.judge.citation_support)}, "引用" + vt(arm.judge.citation_support, "支持", "不足")));
+    }
     root.replaceChildren(
-      overview(),
       questionCard(q, d),
-      readingGuide(a0, a1),
-      compareTable(a0, a1),
+      h("div", {class: "result-strip"}, result(a0, "原版"), result(a1, "增强版")),
+      jumps,
       step(1, "scope", "确定范围", "程序先从题干里认出公司、财年或季度、截止日期,只允许在这个范围的财报里找。", scopeBody(a0, a1)),
       step(2, "search", "检索与研究", "模型自己写检索词、看返回的片段、决定下一步搜什么。材料不够时,RAGFlow 原生流程会把缺口改写成新检索词,再搜一轮。", armsBox(timelineBox(a0, A0), timelineBox(a1, A1))),
       step(3, "enh", "增强步骤", "你加的部分,只有增强版有。原生选完证据后先检查还缺什么事实;缺了就回到已搜过的原文里按事实重新筛,还不够再在同一范围补搜一次;核验不通过就回退到原生选块。", armsBox(enhanceBox(a0, A0), enhanceBox(a1, A1))),
       step(4, "blocks", "送给模型的证据", "最终交给作答模型的材料。回答里的 [ID:n] 指的就是第 n 块。", armsBox(blocksBox(a0, A0), blocksBox(a1, A1))),
       step(5, "answer", "回答", "模型的原样输出。点编号可以跳到它引用的那一块证据;黄色编号表示裁判没能把它对回原文。", armsBox(answerBox(a0, A0), answerBox(a1, A1))),
       step(6, "judge", "评分", "独立裁判只看这一份回答、它实际引用到的原文、参考答案和标注证据。参考答案到这一步才出现。", armsBox(judgeBox(a0), judgeBox(a1))),
-      footNote());
+      h("details", {class:"card more-info"}, h("summary", null, "运行开销与计分说明"),
+        compareTable(a0, a1), readingGuide(a0, a1), overview(), footNote()));
+    var followups = {
+      financebench_id_00540: "同一份财报下，新笔记分别算出平均存货口径 12.14 次、期末存货口径 9.54 次。终答只保留 12.14 次，两组均判错。",
+      financebench_id_02024: "旧笔记组只报医疗和寿险 8.62 亿美元。复核笔记组补齐养老金 10.97 亿美元，终答列出两项并合计 19.59 亿美元，裁判由错变对。"
+    };
+    if (META.run === "financebench-openai-20261125-v2" && followups[q.id]) {
+      root.append(h("details", {class:"card more-info"}, h("summary", null, "后续实验 · 研究笔记配对"),
+        h("p", null, followups[q.id]), h("p", {class:"muted"}, "每组一次作答，独立于上方冻结评分。")));
+    }
+    showStage("answer");
   }
 
   /* ------------------------------------------------------------ 交互 */
-  function select(id, moveHash) {
+  function select(id, moveHash, keepPicker) {
     if (!QS[id]) return;
     state.qid = id;
     document.querySelectorAll("#list .qrow").forEach(function (el) {
@@ -560,10 +523,12 @@
     });
     renderDetail();
     if (moveHash) { try { history.replaceState(null, "", "#q=" + id); } catch (e) { /* 本地文件上个别浏览器不允许改地址,不影响使用 */ } }
+    if (keepPicker) return;
     var picker = document.getElementById("picker");
     picker.classList.remove("open");
     document.getElementById("picker-toggle").setAttribute("aria-expanded", "false");
-    scrollToY(0);
+    if (scroller().el) scroller().el.scrollTop = 0;
+    else window.scrollTo(0, 0);
   }
   /* 右栏在宽屏下自己滚动,窄屏下整页滚动。不依赖 CSS 的平滑滚动,自己算目标位置。 */
   function scroller() {
@@ -579,24 +544,40 @@
     var s = scroller();
     return el.getBoundingClientRect().top - s.box - 52;
   }
+  function showStage(id) {
+    STEPS.forEach(function (s, i) {
+      document.getElementById("step-" + s[0]).hidden = s[0] !== id;
+      document.getElementById("jumps").children[i].setAttribute("aria-pressed", String(s[0] === id));
+    });
+  }
   function jump(id) {
-    var t = document.getElementById("step-" + id);
+    showStage(id);
+    var t = document.getElementById("jumps");
     if (t) scrollToY((scroller().el ? scroller().el.scrollTop : 0) + offsetOf(t));
   }
   function init() {
     fillFilters();
+    function refresh() {
+      applyFilter();
+      renderList();
+      if (state.visible.length) {
+        select(state.visible.includes(state.qid) ? state.qid : state.visible[0], true, true);
+        return;
+      }
+      document.getElementById("pos").textContent = "没有匹配的题目";
+      document.getElementById("detail-body").replaceChildren();
+      document.getElementById("prev").disabled = document.getElementById("next").disabled = true;
+    }
     ["f-split", "f-type", "f-company", "f-cmp"].forEach(function (id) {
-      document.getElementById(id).addEventListener("change", function (e) { state.filter[id.slice(2)] = e.target.value; applyFilter(); renderList(); });
+      document.getElementById(id).addEventListener("change", function (e) { state.filter[id.slice(2)] = e.target.value; refresh(); });
     });
-    document.getElementById("f-text").addEventListener("input", function (e) { state.filter.text = e.target.value; applyFilter(); renderList(); });
+    document.getElementById("f-text").addEventListener("input", function (e) { state.filter.text = e.target.value; refresh(); });
     document.getElementById("picker-toggle").addEventListener("click", function () {
       var open = document.getElementById("picker").classList.toggle("open");
       this.setAttribute("aria-expanded", open ? "true" : "false");
     });
     document.getElementById("prev").addEventListener("click", function () { var i = state.visible.indexOf(state.qid); if (i > 0) select(state.visible[i - 1], true); });
     document.getElementById("next").addEventListener("click", function () { var i = state.visible.indexOf(state.qid); if (i >= 0 && i < state.visible.length - 1) select(state.visible[i + 1], true); });
-    var jumps = document.getElementById("jumps");
-    STEPS.forEach(function (s) { jumps.append(h("button", { class: "btn", type: "button", onclick: function () { jump(s[0]); } }, s[1])); });
     var body = document.getElementById("detail-body");
     body.addEventListener("click", function (e) {
       var el = e.target.closest ? e.target.closest(".cite[data-n]") : null;
@@ -604,6 +585,7 @@
       var host = el.closest("[data-arm]"), key = host ? host.getAttribute("data-arm") : "";
       var target = document.getElementById("blk-" + key + "-" + el.getAttribute("data-n"));
       if (!target) return;
+      showStage("blocks");
       var s = scroller();
       scrollToY((s.el ? s.el.scrollTop : 0) + offsetOf(target) - Math.max(0, (s.el ? s.el.clientHeight : window.innerHeight) * 0.38));
       target.classList.remove("flash");
