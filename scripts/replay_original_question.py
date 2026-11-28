@@ -13,8 +13,8 @@ from timeguard.common import digest
 CODES = ("00540", "00216", "02024", "00882")
 
 
-def load_cases():
-    expected = {f"FB-{code}-A1" for code in CODES}
+def load_cases(codes=CODES):
+    expected = {f"FB-{code}-A1" for code in codes}
     cases = {}
     for path in sorted(RUN.glob("generation/*/results.jsonl")):
         with path.open() as stream:

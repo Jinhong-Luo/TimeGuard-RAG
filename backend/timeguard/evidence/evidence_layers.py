@@ -196,14 +196,21 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                     trace["question"], trace["plan"], paired_documents, state, tools,
                     generator.chunks_format, read, preview, record["enhancement"],
                 )
-                from timeguard.research.note_review import review_state
+                from timeguard.research.note_review import FINAL_DEFINITIONS, review_state
+
+                prior_instruction = instruction
+                instruction = "\n".join(filter(None, (instruction, FINAL_DEFINITIONS)))
 
                 async def note_preview(candidate):
-                    check, _ = await capture(candidate, slot["paired_chunks"], instruction)
+                    # 原笔记记录原预算，新笔记和终答指令一起预演；证据变化时两者一起回退。
+                    rule = prior_instruction if candidate is state else instruction
+                    check, _ = await capture(candidate, slot["paired_chunks"], rule)
                     return check.get("body", {}).get("messages", [])
 
                 record["note_review"] = {}
                 state = await review_state(state, tools.chat_mdl, note_preview, record["note_review"])
+                if record["note_review"].get("status") != "已复核":
+                    instruction = prior_instruction
                 if instruction:
                     tools.system_prompt = (native_prompt or "") + "\n" + instruction
             if snapshot_spec["candidate"]=="route":
