@@ -292,7 +292,7 @@ def worker_sources(candidate, official=False):
     if candidate in ("route", "pair_a1"):
         files.append("evidence/formula_guard.py")
     if candidate == "pair_a1":
-        files.extend(["research/live_finance.py", "evidence/fact_selection.py",
+        files.extend(["research/live_finance.py", "research/note_review.py", "evidence/fact_selection.py",
                       "evidence/candidates.py", "llm/bridge.py"])
     return package_files(*files)
 

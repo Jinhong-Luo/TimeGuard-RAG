@@ -157,7 +157,7 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                 from timeguard.evidence.final_snapshot import replay, RequestCaptured
                 from timeguard.research.live_finance import enhance
 
-                async def preview(chunks, instruction):
+                async def capture(input_state, chunks, instruction):
                     check = {"selected": None, "packet": None, "requests": []}
                     preview_slot = {"record": check, "mapped": None, "replay": True, "paired_chunks": chunks}
                     preview_token = composing.set(preview_slot)
@@ -165,13 +165,17 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                     try:
                         if instruction:
                             tools.system_prompt = (previous or "") + "\n" + instruction
-                        await replay(freeze(state, tools, config, identity), original_compose, tools.chat_mdl)
+                        await replay(freeze(input_state, tools, config, identity), original_compose, tools.chat_mdl)
                     except RequestCaptured:
                         pass
                     finally:
                         tools.system_prompt = previous
                         composing.reset(preview_token)
-                    visible = visible_blocks(preview_slot["mapped"], check.get("body", {}).get("messages")) or []
+                    return check, preview_slot["mapped"]
+
+                async def preview(chunks, instruction):
+                    check, mapped = await capture(state, chunks, instruction)
+                    visible = visible_blocks(mapped, check.get("body", {}).get("messages")) or []
                     numbers = {sha: i for i, sha in enumerate(check.get("block_hashes", ()), 1)}
                     return [{**c, "citation_number": numbers[c["block_sha256"]]} for c in visible]
 
@@ -192,6 +196,14 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                     trace["question"], trace["plan"], paired_documents, state, tools,
                     generator.chunks_format, read, preview, record["enhancement"],
                 )
+                from timeguard.research.note_review import review_state
+
+                async def note_preview(candidate):
+                    check, _ = await capture(candidate, slot["paired_chunks"], instruction)
+                    return check.get("body", {}).get("messages", [])
+
+                record["note_review"] = {}
+                state = await review_state(state, tools.chat_mdl, note_preview, record["note_review"])
                 if instruction:
                     tools.system_prompt = (native_prompt or "") + "\n" + instruction
             if snapshot_spec["candidate"]=="route":
