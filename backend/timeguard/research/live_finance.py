@@ -94,7 +94,7 @@ def registration_pair(question, raw, normalize, allowed, read):
     return pairs[0] if len(pairs) == 1 else []
 
 
-async def enhance(question, plan, documents, state, tools, normalize, read, preview, trace):
+async def enhance(question, plan, documents, state, tools, normalize, read, preview, trace, *, cover_pair=True):
     """保留本轮的原生选块，只有核验通过才采用候选证据或计算结果。"""
     allowed = set(tools.doc_scope or ()) & set(plan["document_ids"] or ())
     if set(tools.doc_scope or ()) - allowed:
@@ -107,7 +107,7 @@ async def enhance(question, plan, documents, state, tools, normalize, read, prev
             if not original:
                 raise ValueError("本轮没有可用的原生证据包")
             pair = registration_pair(question, (state.get("kbinfos") or {}).get("chunks", []),
-                                     normalize, allowed, read)
+                                     normalize, allowed, read) if cover_pair else []
             if pair:
                 rule = "请按登记表所列证券回答。若引用完整清单作判断，请分别引用表内项目和下一节起点，核对两者的文件、页码和顺序。"
                 delivered = await preview(pair, rule)

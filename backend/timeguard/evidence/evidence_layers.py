@@ -195,6 +195,7 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                 slot["paired_chunks"], instruction = await enhance(
                     trace["question"], trace["plan"], paired_documents, state, tools,
                     generator.chunks_format, read, preview, record["enhancement"],
+                    cover_pair=not snapshot_spec.get("general_pdf_pairs", False),
                 )
                 from timeguard.research.note_review import FINAL_DEFINITIONS, review_state
 
