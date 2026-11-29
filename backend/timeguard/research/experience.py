@@ -42,7 +42,7 @@ def validate_library(library):
     return library["经验"]
 
 
-def run(question, sources, cards, call):
+def run(question, sources, cards, call, pdf_root=None):
     """规划器只读标题，答题模型只收到选中材料的正文与命中经验。"""
     plan = call("plan", PLAN, {"问题": question, "材料清单": {k: v["标题"] for k, v in sources.items()},
                               "经验": cards})
@@ -55,9 +55,19 @@ def run(question, sources, cards, call):
         raise ValueError("经验序号越界或重复")
     evidence = {k: sources[k] for k in keys}
     result = call("answer", ANSWER, {"问题": question, "材料": evidence, "采用经验": [cards[i-1] for i in hits]})
+    recovered = {}
+    if pdf_root and isinstance(result.get("回答"), str):
+        from timeguard.research.filing_readback import registration_table
+        table = registration_table(result["回答"], evidence, pdf_root)
+        if table and "PDF1" not in sources:
+            recovered["PDF1"] = table
+            evidence.update(recovered)
+            result = call("readback-answer", ANSWER, {"问题": question, "材料": evidence,
+                          "采用经验": [cards[i-1] for i in hits]})
     if (not isinstance(result.get("回答"), str) or not result["回答"].strip() or
             not isinstance(result.get("引文"), list) or any(k not in evidence for k in result["引文"]) or
             not isinstance(result.get("核对"), list) or
             any(not isinstance(r, dict) or r.get("来源") not in evidence for r in result["核对"])):
         raise ValueError("作答格式或证据编号无效")
-    return {"计划": plan, "实收指纹": {k: digest(v) for k, v in evidence.items()}, "结果": result}
+    return {"计划": plan, "实收指纹": {k: digest(v) for k, v in evidence.items()}, "结果": result,
+            **({"回读材料": recovered} if recovered else {})}

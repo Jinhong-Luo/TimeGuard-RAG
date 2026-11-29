@@ -28,6 +28,7 @@ def main():
     parser.add_argument("input", type=Path, help="匿名开发反馈或未标答案的测试输入")
     parser.add_argument("output", type=Path)
     parser.add_argument("--library", type=Path, help="作答或配对时使用的冻结经验库")
+    parser.add_argument("--pdf-root", type=Path, help="允许缺表时回读的原始财报目录")
     args = parser.parse_args()
     os.umask(0o077)
     data = json.loads(args.input.read_text(encoding="utf8"))
@@ -56,7 +57,7 @@ def main():
         modes = ("on",) if args.stage == "answer" else (("off", "on") if i % 2 == 0 else ("on", "off"))
         for mode in modes:
             folder = args.output / f"{i+1:02d}" / mode
-            result = run(case["问题"], case["材料"], cards if mode == "on" else [], caller(folder, key))
+            result = run(case["问题"], case["材料"], cards if mode == "on" else [], caller(folder, key), args.pdf_root)
             result["经验库指纹"] = library["指纹"] if mode == "on" else None
             target = folder / "result.json"
             if not target.exists():
