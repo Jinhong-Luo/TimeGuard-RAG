@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from replay_two_table_cases import api, judge, save, evidence_tokens
 from timeguard.common import digest
@@ -158,6 +159,7 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("--grade", action="store_true", help="使用相同的证据完整性规则盲评两组")
     parser.add_argument("--bridge-runtime", type=Path)
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
     os.umask(0o077)
     runtime = json.loads(args.bridge_runtime.read_text()) if args.bridge_runtime else None
@@ -166,10 +168,9 @@ def main():
         gold = {r["id"]: r for r in map(json.loads, Path("data/financebench/gold.jsonl").read_text().splitlines())}
         judge.INSTRUCTIONS += (" 对不存在、仅有、完整枚举等结论，引用需要有明确的穷尽性披露，或能看到完整清单的"
                                "起止边界（含明确表尾、附注或下一节）。只有最后一个可见项目不能单独证明没有后续行。")
-    for line in (args.run / "results.jsonl").open():
-        row = json.loads(line)
+    def process(row):
         if row.get("answer_status") != "completed":
-            continue
+            return
         folder = args.run / "branches" / row["position"]
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / "result.json"
@@ -195,6 +196,13 @@ def main():
                 if json.loads(path.read_text())["judge_status"] != "ok":
                     raise RuntimeError("评分未通过，请检查私有记录")
         print(row["position"], result["路径"], flush=True)
+
+    with (args.run / "results.jsonl").open() as stream:
+        rows = list(map(json.loads, stream))
+    if len({r["position"] for r in rows}) != len(rows):
+        raise ValueError("批内位置重复")
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(process, rows))
 
 
 if __name__ == "__main__":

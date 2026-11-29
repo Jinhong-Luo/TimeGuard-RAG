@@ -15,9 +15,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--setup", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--batch-size", type=int, default=12)
+    parser.add_argument("--start-at", type=int, default=0)
+    parser.add_argument("--audit-workers", type=int, default=1)
     parser.add_argument("--model-provider", choices=("openai", "bridge"), default="openai")
     parser.add_argument("--bridge-runtime", type=Path)
     args = parser.parse_args()
+    if min(args.workers, args.batch_size, args.audit_workers) < 1 or not 0 <= args.start_at < 150:
+        parser.error("批次、并发数或起始位置不合法")
     os.umask(0o077)
     root = args.output.resolve()
     root.mkdir(exist_ok=True, parents=True)
@@ -34,12 +39,22 @@ def main():
     rows = read_jsonl("data/financebench/queries.jsonl")
     if len({r["id"] for r in rows}) != 150 or len(rows) != 150:
         raise ValueError("题单与计划不一致")
-    for start in range(0, 150, 12):
+    # 续跑允许变更批宽；拒绝与其他目录中已经派发的位置重叠。
+    positions = {}
+    for path in root.glob("*/started.jsonl"):
+        for record in read_jsonl(path):
+            pos = record["position"]
+            if pos in positions:
+                raise ValueError("历史位置重复派发")
+            positions[pos] = path.parent
+    for start in range(args.start_at, 150, args.batch_size):
         batch = root / f"{start:03}"
         batch.mkdir(exist_ok=True)
         queries = [{**{k: r[k] for k in ("id", "split", "question", "as_of") if k in r},
                     "position": "FB-" + r["id"].split("_")[-1] + "-A1", "pair_arm": "A1"}
-                   for r in rows[start:start+12]]
+                   for r in rows[start:start+args.batch_size]]
+        if any(positions.get(q["position"], batch) != batch for q in queries):
+            raise ValueError("批次与已派发的位置重叠")
         results = batch / "results.jsonl"
         if not results.exists():
             container_worker({**spec, "queries": queries}, batch)
@@ -49,7 +64,7 @@ def main():
         if options and not args.bridge_runtime:
             parser.error("模型桥需要运行配置")
         subprocess.run([sys.executable, str(Path(__file__).with_name("audit_pdf_branch.py")),
-                        str(batch), "--grade", *options], check=True)
+                        str(batch), "--grade", "--workers", str(args.audit_workers), *options], check=True)
         print("已完成", start + len(queries), flush=True)
 
 
