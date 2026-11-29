@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock
 
-from timeguard.research.live_finance import FEEDBACK, enhance
+from timeguard.research.live_finance import FEEDBACK, enhance, registration_pair
 
 
 def chunk(i, document="d", content="原文说明第 2021 财年。"):
@@ -20,6 +20,18 @@ def selection(ids, resolved):
 
 
 class LiveFinanceTest(unittest.IsolatedAsyncioTestCase):
+    def test_cover_table_and_boundary_must_be_adjacent_in_one_filing(self):
+        table = chunk(1, content="Registered pursuant to Section 12(b) Title of each class Trading Symbol "
+                                "Exchange on which registered")
+        end = {**chunk(2, content="Securities registered pursuant to section 12(g)"),
+               "positions": [[1, 0, 1, 6, 12]]}
+        def select(last):
+            return registration_pair("Which securities are registered?", [last, table],
+                                     lambda x: x["chunks"], {"d", "other"}, lambda c: c)
+        self.assertEqual([c["id"] for c in select(end)], ["1", "2"])
+        self.assertEqual(select({**end, "document_id": "other"}), [])
+        self.assertEqual(select({**end, "positions": [[1, 0, 1, 80, 90]]}), [])
+
     async def execute(self, replies, extra=(), read=lambda c: c, cut=False):
         originals = [chunk(i) for i in range(1, 5)]
         model = SimpleNamespace(async_chat=AsyncMock(side_effect=[json.dumps(r) for r in replies]))

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 
 from timeguard.common import digest
 from timeguard.evidence.fact_selection import PROMPT, received_facts, selection_input, validate
@@ -61,6 +62,38 @@ def original_pool(candidates, native, read, trace):
     return sources, originals
 
 
+def registration_pair(question, raw, normalize, allowed, read):
+    """从已命中的封面块定位登记表与相邻下一节，保持每块自身的引用编号。"""
+    if not re.search(r"registered|挂牌|登记|注册", question, re.I) or not re.search(
+            r"securit|exchange|证券|交易所|债券", question, re.I):
+        return []
+    starts, ends, seen = [], [], set()
+    for block in raw:
+        row, = normalize({"chunks": [block]})
+        key = identity(row)
+        if key in seen or key[0] not in allowed or not any(p[0] == 1 for p in row["positions"] or []):
+            continue
+        seen.add(key)
+        source = read(row)
+        if identity(source) != key:
+            continue
+        coords = source["positions"] or []
+        if not coords or any(len(p) < 5 or p[0] != 1 for p in coords):
+            continue
+        content = source["content"]
+        compact = re.sub(r"\s+", "", content.lower())
+        native = {**block, "content": content, "content_with_weight": content,
+                  "positions": coords, "position_int": coords}
+        if all(s in compact for s in ("registeredpursuanttosection12(b)", "titleofeachclass",
+                                      "tradingsymbol", "exchangeonwhichregistered")):
+            starts.append((key[0], max(p[4] for p in coords), native))
+        if "securitiesregisteredpursuanttosection12(g)" in compact[:120]:
+            ends.append((key[0], min(p[3] for p in coords), native))
+    pairs = [[a, b] for doc, bottom, a in starts for other, top, b in ends
+             if doc == other and 0 <= top - bottom <= 20]
+    return pairs[0] if len(pairs) == 1 else []
+
+
 async def enhance(question, plan, documents, state, tools, normalize, read, preview, trace):
     """保留本轮的原生选块，只有核验通过才采用候选证据或计算结果。"""
     allowed = set(tools.doc_scope or ()) & set(plan["document_ids"] or ())
@@ -73,6 +106,16 @@ async def enhance(question, plan, documents, state, tools, normalize, read, prev
             trace["original_count"] = len(original)
             if not original:
                 raise ValueError("本轮没有可用的原生证据包")
+            pair = registration_pair(question, (state.get("kbinfos") or {}).get("chunks", []),
+                                     normalize, allowed, read)
+            if pair:
+                rule = "请按登记表所列证券回答。若引用完整清单作判断，请分别引用表内项目和下一节起点，核对两者的文件、页码和顺序。"
+                delivered = await preview(pair, rule)
+                expected = normalize({"chunks": pair})
+                if (len(delivered) == 2 and all(identity(a) == identity(b) and a["content"].strip() == b["content"].strip()
+                        for a, b in zip(expected, delivered))):
+                    trace.update(path="同页登记表及表尾", selected_count=2)
+                    return pair, rule
             def read_checked(chunk):
                 source = read(chunk)
                 if identity(source) != identity(chunk) or digest(source["content"]) != digest(chunk["content"]):
