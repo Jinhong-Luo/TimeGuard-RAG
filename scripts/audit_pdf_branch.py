@@ -21,7 +21,8 @@ def request(folder, label, payload, key):
         save(folder / (label + "-started.json"), signature)
         started = time.monotonic()
         if isinstance(key, dict):
-            response = bridge.post_completion(key["base_url"], payload, key["token"], 360)
+            # 桥会按 stream 返回事件流；离线请求需要完整 JSON 和用量。
+            response = bridge.post_completion(key["base_url"], {**payload, "stream": False}, key["token"], 360)
             meta = response.get("bridge_metadata", {})
             if meta.get("transport") != judge.TRANSPORT or meta.get("reasoning_effort") != "low":
                 raise ValueError("模型桥回包与预期传输或作答强度不符")
