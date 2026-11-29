@@ -15,6 +15,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--setup", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--model-provider", choices=("openai", "bridge"), default="openai")
+    parser.add_argument("--bridge-runtime", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     root = args.output.resolve()
@@ -24,7 +26,7 @@ def main():
     if state["dataset_id"] != setup["dataset_id"]:
         raise ValueError("数据集不匹配")
     spec = {k: setup[k] for k in ("chat_id", "dataset_id", "model")}
-    spec.update(model_provider="openai", model_endpoint=setup["bridge_base_url"], candidate="pair_a1",
+    spec.update(model_provider=args.model_provider, model_endpoint=setup["bridge_base_url"], candidate="pair_a1",
                 ordered_pairs=True, general_pdf_pairs=True, arm_config=arm_config("combined", DEFAULT_RERANKER),
                 concurrency=args.workers, timeout_seconds=1200,
                 documents=catalog(read_jsonl("data/financebench/documents.jsonl"), state),
@@ -43,8 +45,11 @@ def main():
             container_worker({**spec, "queries": queries}, batch)
         if {r["id"] for r in read_jsonl(results)} != {q["id"] for q in queries}:
             raise RuntimeError("批次不完整，请检查开始标记后处理")
+        options = ["--bridge-runtime", str(args.bridge_runtime)] if args.model_provider == "bridge" else []
+        if options and not args.bridge_runtime:
+            parser.error("模型桥需要运行配置")
         subprocess.run([sys.executable, str(Path(__file__).with_name("audit_pdf_branch.py")),
-                        str(batch), "--grade"], check=True)
+                        str(batch), "--grade", *options], check=True)
         print("已完成", start + len(queries), flush=True)
 
 

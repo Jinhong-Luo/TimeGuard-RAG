@@ -11,6 +11,7 @@ from replay_two_table_cases import api, judge, save, evidence_tokens
 from timeguard.common import digest
 from timeguard.evidence.citation_spans import visible_sections
 from timeguard.research.pdf_excerpt import read_pages
+from timeguard.llm import bridge
 
 
 def request(folder, label, payload, key):
@@ -19,7 +20,13 @@ def request(folder, label, payload, key):
     if not path.exists():
         save(folder / (label + "-started.json"), signature)
         started = time.monotonic()
-        response = api.post_completion(None, payload, key, 240)
+        if isinstance(key, dict):
+            response = bridge.post_completion(key["base_url"], payload, key["token"], 360)
+            meta = response.get("bridge_metadata", {})
+            if meta.get("transport") != judge.TRANSPORT or meta.get("reasoning_effort") != "low":
+                raise ValueError("模型桥回包与预期传输或作答强度不符")
+        else:
+            response = api.post_completion(None, payload, key, 240)
         save(path, {"signature": signature, "seconds": time.monotonic() - started, "response": response})
     record = json.loads(path.read_text())
     if record["signature"] != signature:
@@ -149,8 +156,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--grade", action="store_true", help="使用相同的证据完整性规则盲评两组")
+    parser.add_argument("--bridge-runtime", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
+    runtime = json.loads(args.bridge_runtime.read_text()) if args.bridge_runtime else None
     ledger = json.loads(Path("data/ingestion.json").read_text())["documents"]
     if args.grade:
         gold = {r["id"]: r for r in map(json.loads, Path("data/financebench/gold.jsonl").read_text().splitlines())}
@@ -164,7 +173,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / "result.json"
         if not target.exists():
-            save(target, check(row, folder, ledger, api.api_key()))
+            save(target, check(row, folder, ledger, runtime or api.api_key()))
         result = json.loads(target.read_text())
         if args.grade:
             arms = {"control": result.get("对照生成", row)}
@@ -175,8 +184,13 @@ def main():
                 if not path.exists():
                     signature = digest(judge.build_request(gold[row["id"]], candidate))
                     save(folder / (label + "-judge-started.json"), signature)
-                    save(path, judge.judge_one(gold[row["id"]], candidate, signature, None, api.api_key(),
-                                               240, api.post_completion, api.TRANSPORT))
+                    if runtime:
+                        result_j = judge.judge_one(gold[row["id"]], candidate, signature, runtime["base_url"],
+                                                   runtime["token"], 360, bridge.post_completion, judge.TRANSPORT)
+                    else:
+                        result_j = judge.judge_one(gold[row["id"]], candidate, signature, None, api.api_key(),
+                                                   240, api.post_completion, api.TRANSPORT)
+                    save(path, result_j)
                 if json.loads(path.read_text())["judge_status"] != "ok":
                     raise RuntimeError("评分未通过，请检查私有记录")
         print(row["position"], result["路径"], flush=True)
