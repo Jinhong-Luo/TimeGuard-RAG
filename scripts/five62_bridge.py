@@ -27,7 +27,8 @@ def main():
         parser.error("运行模型桥需要 --out 和 --codex")
     os.umask(0o077)
     args.out.mkdir(mode=0o700, parents=True, exist_ok=True)
-    cli = subprocess.check_output([args.codex, "--version"], text=True).strip()
+    executable = str(Path(args.codex).resolve(strict=True))
+    cli = subprocess.check_output([executable, "--version"], text=True).strip()
     if cli.split()[-1] != CONFIG["cli"]:
         raise ValueError("实际 CLI 版本与冻结版本不同")
     private = args.out / "bridge.runtime.json"
@@ -42,7 +43,7 @@ def main():
     sys.path.insert(0, str(ROOT / "model_bridge"))
     import codex_bridge
     codex_bridge.MODEL = CONFIG["model"]
-    sys.argv = [sys.argv[0], "--codex", args.codex, "--host", args.host, "--port", str(args.port),
+    sys.argv = [sys.argv[0], "--codex", executable, "--host", args.host, "--port", str(args.port),
                 "--concurrency", str(CONFIG["max_concurrent_questions"]),
                 "--runtime-dir", str(args.out.resolve() / "sessions"),
                 "--audit-log", str(args.out / "bridge-audit.jsonl")]

@@ -170,8 +170,9 @@ async def native_worker(spec):
         service.apply_meta_data_filter=bounded_filter
     async def one(q):
         started = time.monotonic()
+        started_at = datetime.now(timezone.utc).isoformat()
         if spec.get("ordered_pairs"):
-            print("TIMEGUARD_START " + json.dumps({"position": q["position"]}), flush=True)
+            print("TIMEGUARD_START " + json.dumps({"position": q["position"], "started_at": started_at}), flush=True)
         state = {"events": [], "retrieved": [], "prompt_blocks": [], "visible_ids": [], "citation_origin": "model"}
         state["question"] = q["question"]
         if spec.get("five62"):
@@ -184,6 +185,8 @@ async def native_worker(spec):
             state["evidence_layers"] = {"version": 2, "retrievals": [], "answers": []}
         token = CURRENT.set(state)
         row = {**q, "status": "ok", "answer": None, "reference": {}, "usage": None, "cost_usd": None}
+        if spec.get("five62"):
+            row["started_at"] = started_at
         try:
             found, dialog = service.DialogService.get_by_id(spec["chat_id"])
             if not found or dialog.llm_id != spec.get("model", MODEL) or dialog.kb_ids != [spec["dataset_id"]]:
@@ -303,7 +306,7 @@ def worker_sources(candidate, official=False):
     return package_files(*files)
 
 
-def container_worker(spec, out):
+def container_worker(spec, out, on_result=None):
     official = spec.get("model_provider") == "openai"
     with tempfile.TemporaryDirectory() as temp:
         package = Path(temp, "timeguard")
@@ -337,6 +340,8 @@ def container_worker(spec, out):
                 if line.startswith("TIMEGUARD_RESULT "):
                     row=json.loads(line.partition(" ")[2]);rows.write(json.dumps(row,ensure_ascii=False)+"\n");rows.flush()
                     print(out.name,row.get("position",row["id"]),row["status"],round(row["elapsed_seconds"],2),flush=True)
+                    if on_result is not None:
+                        on_result(row)
                 elif started is not None and line.startswith("TIMEGUARD_START "):
                     started.write(line.partition(" ")[2])
                     started.flush()

@@ -1,14 +1,16 @@
 """按不同题号分批运行 R/A/B 研究前缀，从逐题文件恢复。"""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import fcntl
+import json
 import os
 from pathlib import Path
 import subprocess
 
 from five62_bridge import CONFIG as C
-from timeguard.common import Client, digest, read_json, read_jsonl, write_json
+from timeguard.common import Client, digest, read_json, read_jsonl
 from timeguard.evals.baselines.matrix import frozen_index
 from timeguard.evals.baselines.native_baseline import DEFAULT_RERANKER, PROVIDER, arm_config, container_worker
 from timeguard.evals.baselines.run import chat_body
@@ -54,14 +56,17 @@ def setup(root, rt, upstream, history):
     return saved
 
 
-def prefixes(root, ids, queries, spec):
+def prefixes(root, ids, queries, spec, on_result=None):
     known = {}
     for path in sorted((root / "generation").glob("*/results.jsonl")):
-        for row in read_jsonl(path):
-            pos = row["position"]
-            if pos in known and known[pos]["status"] == "ok":
-                raise ValueError("已成功位置重复派发")
-            known[pos] = row
+        with path.open(encoding="utf8") as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row["id"] in ids:
+                    pos = row["position"]
+                    if pos in known and known[pos]["status"] == "ok":
+                        raise ValueError("已成功位置重复派发")
+                    known[pos] = row
     planned = []
     for ident in ids:
         for prefix in "RAB":
@@ -78,7 +83,7 @@ def prefixes(root, ids, queries, spec):
     if planned:
         folder = root / "generation" / f"{len(list((root / 'generation').glob('*'))):04d}"
         folder.mkdir(parents=True)
-        rc = container_worker({**spec, "queries": planned, "concurrency": len(ids)}, folder)
+        rc = container_worker({**spec, "queries": planned, "concurrency": len(ids)}, folder, on_result)
         rows = read_jsonl(folder / "results.jsonl")
         if rc or len(rows) != len(planned) or any(r["status"] != "ok" for r in rows):
             raise RuntimeError("研究位置未完整，请查看本批逐题记录")
@@ -114,16 +119,24 @@ def main():
             if args.pilot_prefixes_only:
                 return
         else:
-            if not (root / "pilot-accepted.json").is_file():
-                raise ValueError("全量需要本次四题轨迹验收")
+            from five62_report import freeze_inputs
+            if read_json(root / "pilot-accepted.json")["identity"] != freeze_inputs(root):
+                raise ValueError("全量身份与四题验收后冻结的配置不同")
             ids = [i for i in queries if i not in C["pilot"]]
             offset = 0
             for width in [*C["ramp"][:-1], *([C["max_concurrent_questions"]] * len(ids))]:
                 batch = ids[offset:offset + width]
                 if not batch:
                     break
-                rows = prefixes(root, batch, queries, spec)
                 from five62_outcomes import finish
+                with ThreadPoolExecutor(max_workers=width) as graders:
+                    futures = []
+                    def dispatch(row):
+                        if row["status"] == "ok":
+                            futures.append(graders.submit(finish, root, [row["id"]], [row], rt, state))
+                    rows = prefixes(root, batch, queries, spec, dispatch)
+                    for future in futures:
+                        future.result()
                 finish(root, batch, rows, rt, state)
                 offset += len(batch)
             return

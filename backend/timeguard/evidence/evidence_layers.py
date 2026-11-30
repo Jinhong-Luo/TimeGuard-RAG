@@ -4,6 +4,7 @@ from functools import wraps
 import json
 import re
 import time
+import uuid
 
 from timeguard.common import digest
 
@@ -387,6 +388,9 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                      "phase":_CURRENT_PHASE.get(),"usage":None}
             if state.get("five_prefix"):
                 event["request"] = json.loads(request.content)
+                # 请求在上游图内可能被提前取消；发出前写入关联号，桥仍能独立记账。
+                event["audit_id"] = uuid.uuid4().hex
+                request.headers["X-TimeGuard-Audit"] = event["audit_id"]
             state["events"].append(event)
             try:
                 response = await transport(client,request,*args,**kwargs)

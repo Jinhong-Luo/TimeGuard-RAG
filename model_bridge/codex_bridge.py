@@ -78,7 +78,7 @@ class BridgeError(RuntimeError):
 class AuditLog:
     """可选的白名单审计日志，只保存调用元数据。"""
 
-    FIELDS = {"request_id", "timestamp_utc", "requested_model", "requested_effort", "actual_model",
+    FIELDS = {"request_id", "audit_id", "timestamp_utc", "requested_model", "requested_effort", "actual_model",
               "reasoning_effort", "elapsed_seconds", "success", "error_type", "http_status",
               "usage", "bridge_source_sha256", "instruction_source_sha256"}
 
@@ -474,6 +474,9 @@ class BridgeHandler(BaseHTTPRequestHandler):
             return self.respond(401, {"error": {"message": "本地桥接认证失败"}})
         session = None
         tokens = None
+        client_id = self.headers.get("X-TimeGuard-Audit", "")
+        if len(client_id) == 32 and all(char in "0123456789abcdef" for char in client_id):
+            audit["audit_id"] = client_id
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if size <= 0 or size > MAX_REQUEST_BYTES:

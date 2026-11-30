@@ -1,6 +1,7 @@
 """从新生成的研究前缀派生五组作答，隔离金标并逐请求持久化。"""
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+import fcntl
 import json
 import re
 import time
@@ -218,7 +219,7 @@ def finish(root, ids, rows, rt, state):
     if not judge.INSTRUCTIONS.endswith(JUDGE_EXTRA):
         judge.INSTRUCTIONS += JUDGE_EXTRA
     gold = {r["id"]: r for r in read_jsonl("data/financebench/gold.jsonl")}
-    def one(ident):
+    def grade_prefixes(ident):
         for row in (r for r in rows if r["id"] == ident):
             branch = derive(root, row, rt, state)
             for arm, ref in branch["outcomes"].items():
@@ -245,6 +246,15 @@ def finish(root, ids, rows, rt, state):
                 save(folder / (arm + ".json"), {"id": ident, "arm": arm, "prefix": row["prefix"],
                      "judge": path.name, "signature": signature, "answer_sha256": digest(answer["answer"]),
                      "answer_correct": grade["answer_correct"], "citation_support": grade["citation_support"]})
-        print("五组已出分", ident, flush=True)
+    def one(ident):
+        folder = root / "judging" / ident
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / "grade.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            grade_prefixes(ident)
+        print("已核对评分位置", ident, flush=True)
+    if len(ids) == 1:
+        one(ids[0])
+        return
     with ThreadPoolExecutor(max_workers=min(len(ids), C["max_concurrent_questions"])) as pool:
         list(pool.map(one, ids))
