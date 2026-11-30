@@ -137,9 +137,78 @@ def summary(rows):
             diffs = [int(rows[i, x][metric] is True) - int(rows[i, y][metric] is True) for i in ids]
             metrics[metric] = {"救回": diffs.count(1), "退步": diffs.count(-1), "净增": sum(diffs),
                                "百分点区间": bootstrap(diffs)}
+            if metric == "answer_correct":
+                for old, new, name in ((False, True, "错到对"), (True, False, "对到错"),
+                                       (None, True, "未知到对"), (True, None, "对到未知")):
+                    metrics[metric][name] = sum(rows[i, y][metric] is old and rows[i, x][metric] is new for i in ids)
         pairs[pair] = metrics
     interaction = [sum(sign * int(rows[i, arm]["joint"]) for arm, sign in zip("DCBA", (1,-1,-1,1))) for i in ids]
     return {"各组": arms, "配对": pairs, "交互": {"题数差": sum(interaction), "百分点区间": bootstrap(interaction)}}
+
+
+def physical_cost(root):
+    records = read_jsonl(root / "bridge-audit.jsonl")
+    result = {}
+    for effort, name in ((C["generation_effort"], "作答与连通探测"), (C["judge_effort"], "评分与连通探测")):
+        items = [r for r in records if r["requested_effort"] == effort]
+        usage = [r["usage"] for r in items if r.get("usage")]
+        result[name] = {"桥已结束请求": len(items), "成功": sum(r["success"] for r in items),
+                        "用量未知": len(items) - len(usage), "输入token": sum(u["inputTokens"] for u in usage),
+                        "输出token": sum(u["outputTokens"] for u in usage)}
+    return result
+
+
+def publish(root, rows, results):
+    # 可公开的变化表只存题号、开关动作和判断，不包含模型输入、财报正文或参考答案。
+    from timeguard.common import write_jsonl
+    ids = sorted({i for i, _ in rows})
+    changes = []
+    for i in ids:
+        for pair in PAIRS:
+            x, y = (rows[i, a] for a in pair)
+            changes.append({"题号": i, "历史集合": x["split"], "验收": x["pilot"], "比较": pair,
+                            "联合变化": int(x["joint"]) - int(y["joint"]),
+                            "答案原判": y["answer_correct"], "答案新判": x["answer_correct"],
+                            "引用原判": y["citation_support"], "引用新判": x["citation_support"],
+                            "补搜变化": x["search"] - y["search"], "送达页变化": x["pages"] - y["pages"]})
+    write_jsonl(root / "逐题变化.jsonl", changes)
+    report = ["# FinanceBench 五组配对实验", "",
+              "150 道公开题使用同一版 84 份财报索引。生成使用 gpt-6.2-sol / low，独立评分使用同模型 medium。",
+              "以下是模型裁判结果。未知保留在分母中。人工复核单列，当前已登记 0 份人工判定。", ""]
+    for name, section in results.items():
+        if name == "实际桥接用量":
+            continue
+        report.extend(["## " + {"test": "历史跨公司保留子集", "dev": "历史开发子集", "tune": "历史调优子集"}.get(name, name),
+                       "", "| 组别 | 题数 | 答对且引用支持 | 答对 | 答案未知 | 引用未知 |",
+                       "| --- | ---: | ---: | ---: | ---: | ---: |"])
+        for arm, data in section["各组"].items():
+            report.append("| " + " | ".join(map(str, [arm, *[data[k] for k in
+                          ("题数", "联合达标", "答对", "答案未知", "引用未知")]])) + " |")
+        report.extend(["", "| 配对 | 联合救回 | 联合退步 | 净增 | 95% 配对区间（百分点）| 错到对 | 对到错 |",
+                       "| --- | ---: | ---: | ---: | --- | ---: | ---: |"])
+        for pair, stat in section["配对"].items():
+            j, a = stat["joint"], stat["answer_correct"]
+            report.append(f"| {pair[0]}−{pair[1]} | {j['救回']} | {j['退步']} | {j['净增']} | "
+                          f"{j['百分点区间']} | {a['错到对']} | {a['对到错']} |")
+        delta = section["交互"]
+        report.extend(["", f"交互 (D−C)−(B−A) 为 {delta['题数差']} 题，配对区间为 {delta['百分点区间']} 个百分点。", ""])
+    report.extend(["## 各策略作答和裁判成本", "",
+                   "按各策略单独运行时可归属的请求统计。共享前缀和复用评分在各自策略中均体现。"
+                   "输入与输出仅累加已知用量，缺少回执的请求单列。耗时单位为秒，P95 采用最近秩。",
+                   "", "| 组 | 补搜 | PDF 触发 | 送达题 | 送达页 | 作答输入 | 作答输出 | 用量未知请求 | 中位耗时 | P95 | 裁判输入 | 裁判输出 |",
+                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+    for arm, data in results["全部"]["各组"].items():
+        report.append("| " + " | ".join(map(str, [arm, *[data[k] for k in (
+            "search", "pdf_trigger", "回读成功题", "pages", "input", "output", "unknown", "耗时中位秒",
+            "耗时P95秒", "judge_input", "judge_output")]])) + " |")
+    report.extend(["", "## 实际桥接用量", "", "本批桥全部已结束请求按实际执行一次计入，含开跑连通探测和传输故障。"])
+    for phase, values in results["实际桥接用量"].items():
+        report.append(f"\n{phase}共 {values['桥已结束请求']} 次，输入 {values['输入token']}，输出 "
+                      f"{values['输出token']}，用量未知 {values['用量未知']} 次。")
+    report.extend(["", "以上区间按题号配对重采样 4000 次。联合救回与退步按是否达标计数，"
+                   "答案错到对与对到错只统计两端均有明确判断的题。跨公司子集来自这套公开回归题，"
+                   "对新公司的泛化仍需独立未见语料检验。"])
+    (root / "实验报告.md").write_text("\n".join(report) + "\n", encoding="utf8")
 
 
 def main():
@@ -163,7 +232,9 @@ def main():
     results = {"全部": summary(rows), "剔除验收题": summary({k:v for k,v in rows.items() if not v["pilot"]})}
     for split in ("tune", "dev", "test"):
         results[split] = summary({k:v for k,v in rows.items() if v["split"] == split})
+    results["实际桥接用量"] = physical_cost(args.root)
     write_json(args.root / "summary.json", results)
+    publish(args.root, rows, results)
 
 
 if __name__ == "__main__":
