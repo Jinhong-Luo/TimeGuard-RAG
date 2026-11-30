@@ -1,0 +1,27 @@
+{
+  "base": "262d75168ab25a4df85ae100a5dac3ca31319c78",
+  "upstream": "8090ffd8ba6098813d7f7ec2c4b8774f36c8423a",
+  "cli": "0.172.0",
+  "model": "gpt-6.2-sol",
+  "generation_effort": "low",
+  "judge_effort": "medium",
+  "evidence_tokens": 8000,
+  "question_schedule": "configs/financebench-schedule.json",
+  "question_count": 150,
+  "document_count": 84,
+  "max_concurrent_questions": 50,
+  "ramp": [4, 10, 25, 50],
+  "pilot": {
+    "financebench_id_05915": "材料充分时应停止，涉及固定资产周转率计算",
+    "financebench_id_01079": "跨年收购清单，检查缺项和定向补搜",
+    "financebench_id_02024": "退休金表格，检查年度表头及原页定位",
+    "financebench_id_00288": "题干未指明公司，检验原生研究与项目澄清"
+  },
+  "arms": {
+    "R": {"prefix": "R", "project": false, "selection": false, "pdf": false},
+    "A": {"prefix": "A", "project": true, "selection": false, "pdf": false},
+    "B": {"prefix": "B", "project": true, "selection": true, "pdf": false},
+    "C": {"prefix": "A", "project": true, "selection": false, "pdf": true},
+    "D": {"prefix": "B", "project": true, "selection": true, "pdf": true}
+  }
+}
