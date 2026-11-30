@@ -135,6 +135,8 @@ def summary(rows):
     for arm in C["arms"]:
         vals = [rows[i, arm] for i in ids]
         times = sorted(v["seconds"] for v in vals)
+        judge_times = sorted(v["judge_seconds"] for v in vals)
+        p95 = (95 * len(vals) + 99) // 100 - 1
         arms[arm] = {"题数": len(vals), "联合达标": sum(v["joint"] for v in vals),
                      "答对": sum(v["answer_correct"] is True for v in vals),
                      "引用支持": sum(v["citation_support"] is True for v in vals),
@@ -143,7 +145,9 @@ def summary(rows):
                      "答案未知": sum(v["answer_correct"] is None for v in vals),
                      "引用未知": sum(v["citation_support"] is None for v in vals),
                      "耗时中位秒": round(statistics.median(times), 2),
-                     "耗时P95秒": round(times[(95 * len(vals) + 99) // 100 - 1], 2),
+                     "耗时P95秒": round(times[p95], 2),
+                     "裁判耗时中位秒": round(statistics.median(judge_times), 2),
+                     "裁判耗时P95秒": round(judge_times[p95], 2),
                      "回读成功题": sum(v["pages"] > 0 for v in vals),
                      **{k: sum(v[k] or 0 for v in vals) for k in
                         ("search", "pdf_trigger", "pages", "input", "output", "unknown", "judge_input", "judge_output")}}
@@ -258,12 +262,17 @@ def publish(root, rows, results):
     report.extend(["## 各策略作答和裁判成本", "",
                    "按各策略单独运行时可归属的请求统计。共享前缀和复用评分在各自策略中均体现。"
                    "输入与输出仅累加已知用量，缺少回执的请求单列。耗时单位为秒，P95 采用最近秩。",
-                   "", "| 组 | 补搜 | PDF 触发 | 送达题 | 送达页 | 作答输入 | 作答输出 | 用量未知请求 | 中位耗时 | P95 | 裁判输入 | 裁判输出 |",
-                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
+                   "", "| 组 | 补搜 | PDF 触发 | 送达题 | 送达页 | 作答输入 | 作答输出 | 用量未知请求 | 作答中位秒 | 作答P95秒 |",
+                   "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
     for arm, data in results["全部"]["各组"].items():
         report.append("| " + " | ".join(map(str, [arm, *[data[k] for k in (
             "search", "pdf_trigger", "回读成功题", "pages", "input", "output", "unknown", "耗时中位秒",
-            "耗时P95秒", "judge_input", "judge_output")]])) + " |")
+            "耗时P95秒")]])) + " |")
+    report.extend(["", "| 组 | 裁判输入 | 裁判输出 | 裁判中位秒 | 裁判P95秒 |",
+                   "| --- | ---: | ---: | ---: | ---: |"])
+    for arm, data in results["全部"]["各组"].items():
+        report.append("| " + " | ".join(map(str, [arm, *[data[k] for k in (
+            "judge_input", "judge_output", "裁判耗时中位秒", "裁判耗时P95秒")]])) + " |")
     report.extend(["", "## 实际桥接用量", "", "本批桥全部已结束请求按实际执行一次计入，含开跑连通探测和传输故障。"])
     for phase, values in results["实际桥接用量"].items():
         report.append(f"\n{phase}共 {values['桥已结束请求']} 次，输入 {values['输入token']}，输出 "

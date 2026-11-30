@@ -26,11 +26,12 @@ class FiveReportTest(unittest.TestCase):
                 rows[ident, arm] = {"id": ident, "arm": arm, "split": "dev", "pilot": True,
                     "answer_correct": answer, "citation_support": answer, "joint": answer is True,
                     "seconds": 1, "pages": 0, "input": 11, "output": 2, "judge_input": 13,
-                    "judge_output": 3, "search": 0, "pdf_trigger": False, "unknown": 0}
+                    "judge_output": 3, "judge_seconds": 2, "search": 0, "pdf_trigger": False, "unknown": 0}
         result = summary(rows)
         pair = result["配对"]["DR"]["answer_correct"]
         self.assertEqual((pair["未知到对"], pair["对到错"], pair["错到对"], pair["净增"]), (1, 1, 0, 0))
         self.assertEqual(result["交互"]["题数差"], -1)
+        self.assertEqual(result["各组"]["D"]["裁判耗时P95秒"], 2)
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             publish(root, rows, {"全部": result, "实际桥接用量": {}})
