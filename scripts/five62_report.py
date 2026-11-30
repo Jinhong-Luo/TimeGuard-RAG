@@ -74,12 +74,19 @@ def read_positions(root):
                             raise ValueError("裁判身份错误")
                     route = C["arms"][arm]
                     calls_arm = list(native_cost)
+                    shared_model_time = pdf_model_time = recheck_time = 0
                     for label in ("draft-audit", "search-select", "search-answer", "pdf-audit", "pdf-answer"):
                         uses = (route["pdf"] or label in ("search-select", "search-answer") or
                                 (label == "draft-audit" and actions.get("shared_audit")))
                         request = folder / (label + ".json")
                         if uses and request.exists():
-                            response = read_json(request)["response"]
+                            completed = read_json(request)
+                            response = completed["response"]
+                            shared = label.startswith("search-") or (label == "draft-audit" and actions.get("shared_audit"))
+                            if shared:
+                                shared_model_time += completed["seconds"]
+                            else:
+                                pdf_model_time += completed["seconds"]
                             record = by_id[response["id"]]
                             if record["actual_model"] != C["model"] or record["reasoning_effort"] != C["generation_effort"]:
                                 raise ValueError("分支调用身份错误")
@@ -90,13 +97,19 @@ def read_positions(root):
                             "unknown": len(calls_arm) - len(usage), "requests": len(calls_arm),
                             "judge_input": judge_usage.get("prompt_tokens"), "judge_output": judge_usage.get("completion_tokens"),
                             "judge_seconds": judge["elapsed_seconds"], "judge_signature": pointer["signature"]}
-                    seconds = row["elapsed_seconds"] + actions.get("shared_seconds", 0)
+                    # 草稿补搜后用于决定是否读页的二次审查只计入 PDF 分支。
+                    recheck_path = folder / "pdf-audit.json"
+                    if actions.get("shared_audit") and recheck_path.is_file():
+                        recheck_time = read_json(recheck_path)["seconds"]
+                    shared_seconds = max(actions.get("shared_seconds", 0) - recheck_time, shared_model_time)
+                    seconds = row["elapsed_seconds"] + shared_seconds
                     if route["pdf"]:
-                        seconds += actions.get("pdf_seconds", 0)
+                        seconds += max(actions.get("pdf_seconds", 0) + recheck_time, pdf_model_time)
                     value = {"id": ident, "arm": arm, "split": row["split"], "pilot": ident in C["pilot"],
                              "answer_correct": judge["answer_correct"], "citation_support": judge["citation_support"],
                              "joint": judge["answer_correct"] is True and judge["citation_support"] is True,
-                             "answer_status": row.get("answer_status"), "search": enh.get("supplement_calls", 0) + actions["draft_search"],
+                             "answer_status": row.get("answer_status") if ref.get("from_prefix") else ref["answer_status"],
+                             "search": enh.get("supplement_calls", 0) + actions["draft_search"],
                              "pdf_trigger": route["pdf"] and actions["pdf_trigger"],
                              "pages": actions["delivered_pages"] if route["pdf"] else 0, "seconds": seconds, **cost}
                     if value["search"] > int(route["selection"]) or (prefix == "R" and ("plan" in trace or enh)):
@@ -123,6 +136,9 @@ def summary(rows):
         times = sorted(v["seconds"] for v in vals)
         arms[arm] = {"题数": len(vals), "联合达标": sum(v["joint"] for v in vals),
                      "答对": sum(v["answer_correct"] is True for v in vals),
+                     "引用支持": sum(v["citation_support"] is True for v in vals),
+                     "澄清": sum(v.get("answer_status") == "clarification" for v in vals),
+                     "原生无证据且未重答": sum(v.get("answer_status") == "no_evidence" for v in vals),
                      "答案未知": sum(v["answer_correct"] is None for v in vals),
                      "引用未知": sum(v["citation_support"] is None for v in vals),
                      "耗时中位秒": round(statistics.median(times), 2),
@@ -179,11 +195,11 @@ def publish(root, rows, results):
         if name == "实际桥接用量":
             continue
         report.extend(["## " + {"test": "历史跨公司保留子集", "dev": "历史开发子集", "tune": "历史调优子集"}.get(name, name),
-                       "", "| 组别 | 题数 | 答对且引用支持 | 答对 | 答案未知 | 引用未知 |",
-                       "| --- | ---: | ---: | ---: | ---: | ---: |"])
+                       "", "| 组别 | 题数 | 答对且引用支持 | 答对 | 引用支持 | 答案未知 | 引用未知 | 澄清 | 原生无证据且未重答 |",
+                       "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"])
         for arm, data in section["各组"].items():
             report.append("| " + " | ".join(map(str, [arm, *[data[k] for k in
-                          ("题数", "联合达标", "答对", "答案未知", "引用未知")]])) + " |")
+                          ("题数", "联合达标", "答对", "引用支持", "答案未知", "引用未知", "澄清", "原生无证据且未重答")]])) + " |")
         report.extend(["", "| 配对 | 联合救回 | 联合退步 | 净增 | 95% 配对区间（百分点）| 错到对 | 对到错 |",
                        "| --- | ---: | ---: | ---: | --- | ---: | ---: |"])
         for pair, stat in section["配对"].items():
