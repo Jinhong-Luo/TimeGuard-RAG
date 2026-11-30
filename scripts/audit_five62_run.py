@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 from five62_bridge import CONFIG
-from timeguard.common import read_json, read_jsonl, write_json
+from timeguard.common import digest, read_json, read_jsonl, write_json
 from timeguard.evals.baselines.native_baseline import CONTAINER
 
 
@@ -34,6 +34,7 @@ def audit(root):
             raise ValueError("终答请求缺少证据边界：" + key)
         inputs[key] = text
     unidentified = Counter()
+    original_errors = {}
     native = {prefix: {"成功研究前缀": 0, "到过节点的题数": Counter(), "检索事件": 0,
                        "桥请求按节点及HTTP状态": {}} for prefix in "RAB"}
     for p in sorted(root.glob("generation/*/results.jsonl")):
@@ -41,14 +42,25 @@ def audit(root):
             for line in stream:
                 row = json.loads(line)
                 pos = row["position"]
+                if row.get("retained_graph_error"):
+                    source = row["retained_graph_error"]
+                    if original_errors.get((pos, source["source"])) != source["sha256"]:
+                        raise ValueError("保留的上游终态错误与原轨迹不符")
+                elif row["status"] != "ok":
+                    original_errors[pos, str(p.relative_to(root))] = digest(row)
                 counts_for_prefix = native[row["prefix"]]
                 if row["status"] == "ok":
-                    counts_for_prefix["成功研究前缀"] += 1
+                    if row.get("retained_graph_error"):
+                        counts_for_prefix["实际交付上游错误文本"] = counts_for_prefix.get("实际交付上游错误文本", 0) + 1
+                    else:
+                        counts_for_prefix["成功研究前缀"] += 1
                     trace = row["native_trace"]
                     counts_for_prefix["到过节点的题数"].update({e["node"] for e in trace["events"]
                                                        if e["kind"] == "graph_node"})
                     counts_for_prefix["检索事件"] += len(trace["evidence_layers"]["retrievals"])
-                if row.get("started_at"):
+                if row.get("retained_graph_error"):
+                    pass
+                elif row.get("started_at"):
                     intervals.append((row["id"], datetime.fromisoformat(row["started_at"]).timestamp(), row["elapsed_seconds"]))
                 else:
                     no_clock.append(pos)
@@ -59,11 +71,15 @@ def audit(root):
                         node = event.get("node") or "图节点外"
                         code = str(event["http_status"]) if event.get("http_status") is not None else "无HTTP状态"
                         counts_for_prefix["桥请求按节点及HTTP状态"].setdefault(node, Counter())[code] += 1
+                    if row.get("retained_graph_error"):
+                        continue
                     rid = event.get("audit_id")
                     if rid and rid not in links:
                         unidentified["发包后尚无桥端结束记录"] += 1
                     if not rid and not event.get("request_id"):
                         unidentified["验收期间上游提前取消且无返回编号"] += 1
+                if row.get("retained_graph_error"):
+                    continue
                 for node, layer in enumerate(row["native_trace"]["evidence_layers"]["answers"]):
                     for n, req in enumerate(layer["requests"]):
                         if req["status"] == 200:

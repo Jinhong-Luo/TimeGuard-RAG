@@ -113,6 +113,10 @@ def read_positions(root):
                              "pdf_trigger": route["pdf"] and actions["pdf_trigger"],
                              "pdf_pages": [[p["文件"], p["物理页"]] for p in branch.get("pages", [])] if route["pdf"] else [],
                              "pages": actions["delivered_pages"] if route["pdf"] else 0, "seconds": seconds, **cost}
+                    if row.get("retained_graph_error"):
+                        value["retained_graph_error"] = row["retained_graph_error"]
+                        if answer == row["answer"]:
+                            value["answer_status"] = "upstream_error"
                     if value["search"] > int(route["selection"]) or (prefix == "R" and ("plan" in trace or enh)):
                         raise ValueError("有位置跨越项目开关或补搜预算")
                     if prefix == "R" and "rag_agent" not in nodes:
