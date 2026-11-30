@@ -3,8 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import fcntl
 import json
-import re
 import time
+import urllib.error
 from urllib.parse import quote
 
 from audit_pdf_branch import supplement
@@ -26,13 +26,31 @@ JUDGE_EXTRA = (" 对不存在、仅有、完整枚举等结论，引用需要有
                "起止边界（含明确表尾、附注或下一节）。只有最后一个可见项目不能单独证明没有后续行。")
 
 
+def transport_failure(error):
+    message = str(error).casefold()
+    return isinstance(error, (TimeoutError, ConnectionError, urllib.error.URLError)) or any(
+        s in message for s in ("timed out", "timeout", "超时", "stream disconnected", "connection reset",
+        "connection refused", "connection closed", "error sending request", "temporarily unavailable",
+        "transport error", "network error", "http 408", "http 503", "http 504"))
+
+
 def call(folder, label, body, rt, effort):
     path = folder / (label + ".json")
     signature = digest(body)
     if not path.exists():
         start = time.monotonic()
         save(folder / (label + "-request.json"), body)
-        response = post_completion(rt["base_url"], body, rt["token"], 480)
+        for retry in range(3):
+            try:
+                response = post_completion(rt["base_url"], body, rt["token"], 480)
+                break
+            except (TimeoutError, OSError, RuntimeError) as exc:
+                transient = transport_failure(exc)
+                save(folder / (label + f"-error-{time.time_ns()}.json"),
+                     {"signature": signature, "transport": transient, "detail": str(exc)[:1400]})
+                if not transient or retry == 2:
+                    raise
+                time.sleep(2 ** (retry + 1))
         save(path, {"signature": signature, "seconds": time.monotonic() - start, "response": response})
     entry = read_json(path)
     response = entry["response"]
@@ -229,18 +247,38 @@ def finish(root, ids, rows, rt, state):
                 if ref.get("from_prefix"):
                     visible = [r["body"]["messages"] for a in material for r in a["requests"] if r["status"] == 200]
                 else:
-                    visible = answer["reference"]
+                    branch_dir = root / "branches" / ident / row["prefix"]
+                    label = "pdf-answer" if C["arms"][arm]["pdf"] and branch["actions"]["delivered_pages"] else "search-answer"
+                    sent = read_json(branch_dir / (label + "-request.json"))
+                    stored = read_json(branch_dir / (label + ".json"))
+                    if stored["signature"] != digest(sent) or stored["response"]["choices"][0]["message"]["content"] != answer["answer"]:
+                        raise ValueError("重答与保存的实收材料不符")
+                    visible = sent["messages"]
                 signature = digest([request, visible])
                 folder = root / "judging" / ident
                 folder.mkdir(parents=True, exist_ok=True)
                 path = folder / (signature + "-grade.json")
+                previous = folder / (arm + ".json")
+                if previous.exists() and not path.exists():
+                    before = read_json(previous)
+                    old = read_json(folder / before["judge"])
+                    # 旧验收位置已由相同的真实请求产生评分，升级指纹时只复核存档，不再调用裁判。
+                    legacy_response = folder / (before["signature"] + "-request.json")
+                    old_signature = digest([request, answer.get("reference")])
+                    if (before["answer_sha256"] != digest(answer["answer"]) or
+                            before["signature"] != old_signature or read_json(legacy_response) != request):
+                        raise ValueError("已有裁判的请求与本次不符")
+                    save(path, {**old, "judge_run_signature": signature, "prior_signature": before["signature"]})
                 if not path.exists():
                     def send(url, body, token, timeout):
                         return call(folder, signature, body, rt, judge.EFFORT)
                     grade = judge.judge_one(gold[ident], answer, signature, rt["base_url"], rt["token"], 480, send)
-                    if grade.get("judge_status") == "failed" and re.search(
-                            r"HTTP (?:408|429|502|503|504)|timed out", grade.get("error", "")):
-                        raise RuntimeError("评分桥请求失败，保留前缀后诊断：" + ident)
+                    if grade.get("judge_status") == "failed":
+                        detail = grade.get("error", "").casefold()
+                        if transport_failure(detail) or any(s in detail for s in (
+                            "rate limit", "usage limit", "unauthorized", "quota", "401", "403", "429",
+                            "模型身份不符", "实收模型身份不符", "judge endpoint")):
+                            raise RuntimeError("评分服务未完成请求，保留前缀后诊断：" + ident)
                     save(path, grade)
                 grade = read_json(path)
                 save(folder / (arm + ".json"), {"id": ident, "arm": arm, "prefix": row["prefix"],

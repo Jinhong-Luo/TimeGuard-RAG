@@ -74,9 +74,11 @@ def prefixes(root, ids, queries, spec, on_result=None):
             if pos in known:
                 if known[pos]["status"] == "ok":
                     continue
-                if not any(e.get("kind") == "bridge_request" and
-                           (e.get("http_status") in (408, 429, 502, 503, 504) or e.get("error"))
-                           for e in known[pos]["native_trace"]["events"]):
+                from five62_outcomes import transport_failure
+                failed = [e for e in known[pos]["native_trace"]["events"] if e.get("kind") == "bridge_request"
+                          and (e.get("error") or (e.get("http_status") or 0) >= 400)]
+                if not failed or not all(transport_failure(str(e.get("response") or e.get("error"))) or
+                                         e.get("http_status") in (408, 503, 504) for e in failed):
                     raise RuntimeError("存在待诊断的非传输失败：" + pos)
             planned.append({**queries[ident], "prefix": prefix, "position": pos,
                             "pair_arm": "A0" if prefix == "R" else "A1"})
