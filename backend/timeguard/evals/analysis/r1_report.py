@@ -77,6 +77,8 @@ def main():
     p.add_argument("--filing", type=Path)
     p.add_argument("--table-answers", type=Path, nargs=2)
     p.add_argument("--app-check", type=Path)
+    p.add_argument("--app-before", type=Path)
+    p.add_argument("--single-question", type=Path)
     p.add_argument("--extra-retrieval", type=Path, nargs="*", default=[])
     p.add_argument("--incident-runs", type=Path, nargs="*", default=[])
     p.add_argument("--tune", type=Path, required=True)
@@ -90,6 +92,12 @@ def main():
               "table": read_json(args.table/"summary.json"), "historical_review": read_json(args.review/"summary.json"),
               "human_reviews": 0, "cost_usd": None}
     retrieval_detail(args.tune, report["tune"]["variants"])
+    table = report["table"]
+    if "source_dataset" in table:
+        table["source_dataset_sha256"] = digest(table.pop("source_dataset"))
+    for arm in table.get("arms", {}).values():
+        if "dataset_id" in arm or "document_id" in arm:
+            arm["index_identity_sha256"] = digest([arm.pop("dataset_id", None), arm.pop("document_id", None)])
     report["extra_retrieval"] = {}
     for run in args.extra_retrieval:
         summary = read_json(run / "summary.json")
@@ -119,9 +127,15 @@ def main():
                 "unknown_in_either": [i for i in baseline if baseline[i] is None or current[i] is None]}
     if args.oracle:
         report["oracle_only"] = summarize_run(args.oracle)[0]
-    for field, root in (("fixed_pool", args.fixed_pool), ("filing_dates", args.filing), ("app_check", args.app_check)):
+    for field, root in (("fixed_pool", args.fixed_pool), ("filing_dates", args.filing), ("app_check", args.app_check),
+                        ("app_before_row_fix", args.app_before)):
         if root:
             report[field] = read_json(root / "summary.json")
+    if args.single_question:
+        result = read_json(args.single_question / "answer.json")
+        report["single_question"] = {"result_sha256": result["result_sha256"],
+            "mapping_status": result["citations"]["mapping_status"],
+            "citations": len(result["citations"]["citations"]), "usage": result["usage"]}
     if args.table_answers:
         report["table_answers_only"] = [summarize_run(root)[0] for root in args.table_answers]
     original = unique_rows(read_jsonl(args.r0 / "model_reviews.jsonl"), "旧开发集裁判")
