@@ -18,6 +18,7 @@ from timeguard.evidence.fact_selection import PROMPT, selection_input, validate
 from timeguard.evidence.formula_guard import check
 from timeguard.llm.bridge import post_completion
 from timeguard.research.pdf_excerpt import read_pages
+from timeguard.research.note_review import FINAL_DEFINITIONS
 
 AUDIT = ("检查草稿中的每个关键结论能否由实收材料完整支持。负面结论和穷举需要明确披露或完整表尾，"
          "比较题须核对全部候选。材料充分时缺口填空。缺材料时写具体缺项，并从本题允许报告中选择唯一目标，"
@@ -69,6 +70,12 @@ def decision(folder, label, prompt, material, rt):
 
 
 def evidence_state(row):
+    if row.get("answer_status") == "no_evidence":
+        # 原生空结果没有终答请求。只有真正找到新材料后才将此模板发给模型。
+        return {"model": C["model"] + "@" + C["generation_effort"], "stream": False, "messages": [
+            {"role": "system", "content": FINAL_DEFINITIONS + " 用用户问题的语言回答，仅依据实收材料，"
+             "逐项标注 [ID:编号]。缺少关键事实时指出缺项。"},
+            {"role": "user", "content": "Question:\n" + row["question"] + "\nEvidence:\n"}]}, {}, ""
     layer, = row["native_trace"]["evidence_layers"]["answers"]
     req, = [r for r in layer["requests"] if r["status"] == 200]
     body = deepcopy(req["body"])
@@ -153,21 +160,25 @@ def derive(root, row, rt, state):
     folder = root / "branches" / row["id"] / prefix
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / "outcomes.json"
+    twin = {"A": "C", "B": "D"}.get(prefix)
+    scoped = (row["native_trace"].get("plan") or {}).get("document_ids") or []
+    empty_draft = bool(scoped and twin and row.get("answer_status") == "no_evidence")
     if path.exists():
         saved = read_json(path)
         if saved["prefix_hash"] != digest(row):
             raise ValueError("已有 PDF 分支和研究前缀指纹不同")
-        return saved
+        if not empty_draft or saved.get("empty_draft_checked"):
+            return saved
+        path.replace(folder / "before-empty-draft-fix.json")
     scores = {prefix: row}
-    twin = {"A": "C", "B": "D"}.get(prefix)
     actions = {"draft_search": 0, "pdf_trigger": False, "delivered_pages": 0}
     extras = {}
     if twin:
         scores[twin] = row
-    if twin and row.get("answer_status") == "completed":
+    if twin and (row.get("answer_status") == "completed" or empty_draft):
         branch_start = time.monotonic()
         layer, = row["native_trace"]["evidence_layers"]["answers"]
-        first_calls = layer["enhancement"]["supplement_calls"]
+        first_calls = layer.get("enhancement", {}).get("supplement_calls", 0)
         allowed = row["native_trace"]["plan"]["document_ids"]
         docs = {k + ".pdf": v["id"] for k, v in state["documents"].items() if v["id"] in allowed}
         body, chunks, prior = evidence_state(row)
@@ -227,7 +238,8 @@ def derive(root, row, rt, state):
         actions["pdf_seconds"] = time.monotonic() - branch_start - shared_seconds
     # 原生完整轨迹单独落盘。位置在此显式引用前缀，避免复制大文件。
     outcomes = {k: ({"from_prefix": True} if v is row else v) for k, v in scores.items()}
-    result = {"prefix_hash": digest(row), "outcomes": outcomes, "actions": actions, **extras}
+    result = {"prefix_hash": digest(row), "outcomes": outcomes, "actions": actions,
+              "empty_draft_checked": empty_draft, **extras}
     save(path, result)
     return result
 
@@ -259,6 +271,10 @@ def finish(root, ids, rows, rt, state):
                 folder.mkdir(parents=True, exist_ok=True)
                 path = folder / (signature + "-grade.json")
                 previous = folder / (arm + ".json")
+                if previous.exists() and branch.get("empty_draft_checked") and (
+                    before := read_json(previous))["signature"] != signature and (
+                    root / "branches" / ident / row["prefix"] / "before-empty-draft-fix.json").exists():
+                    previous.replace(folder / (arm + "-" + before["signature"] + "-before-fix.json"))
                 if previous.exists() and not path.exists():
                     before = read_json(previous)
                     old = read_json(folder / before["judge"])
