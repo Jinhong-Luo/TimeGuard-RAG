@@ -1,0 +1,2039 @@
+{
+  "全部": {
+    "各组": {
+      "R": {
+        "题数": 150,
+        "联合达标": 16,
+        "答对": 23,
+        "引用支持": 31,
+        "澄清": 0,
+        "原生无证据且未重答": 40,
+        "答案未知": 11,
+        "引用未知": 49,
+        "耗时中位秒": 349.97,
+        "耗时P95秒": 465.35,
+        "裁判耗时中位秒": 64.78,
+        "裁判耗时P95秒": 131.73,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 11278707,
+        "output": 250650,
+        "unknown": 57,
+        "judge_input": 1330532,
+        "judge_output": 38268
+      },
+      "A": {
+        "题数": 150,
+        "联合达标": 11,
+        "答对": 19,
+        "引用支持": 24,
+        "澄清": 3,
+        "原生无证据且未重答": 73,
+        "答案未知": 10,
+        "引用未知": 80,
+        "耗时中位秒": 304.32,
+        "耗时P95秒": 547.95,
+        "裁判耗时中位秒": 64.27,
+        "裁判耗时P95秒": 128.7,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 8439128,
+        "output": 201385,
+        "unknown": 53,
+        "judge_input": 1307713,
+        "judge_output": 34524
+      },
+      "B": {
+        "题数": 150,
+        "联合达标": 40,
+        "答对": 51,
+        "引用支持": 74,
+        "澄清": 3,
+        "原生无证据且未重答": 11,
+        "答案未知": 11,
+        "引用未知": 20,
+        "耗时中位秒": 510.05,
+        "耗时P95秒": 680.64,
+        "裁判耗时中位秒": 36.22,
+        "裁判耗时P95秒": 106.59,
+        "回读成功题": 0,
+        "search": 118,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 13627475,
+        "output": 367228,
+        "unknown": 22,
+        "judge_input": 1430036,
+        "judge_output": 41468
+      },
+      "C": {
+        "题数": 150,
+        "联合达标": 76,
+        "答对": 84,
+        "引用支持": 104,
+        "澄清": 3,
+        "原生无证据且未重答": 1,
+        "答案未知": 12,
+        "引用未知": 7,
+        "耗时中位秒": 486.83,
+        "耗时P95秒": 733.36,
+        "裁判耗时中位秒": 62.06,
+        "裁判耗时P95秒": 126.66,
+        "回读成功题": 122,
+        "search": 0,
+        "pdf_trigger": 129,
+        "pages": 241,
+        "input": 10707310,
+        "output": 236266,
+        "unknown": 53,
+        "judge_input": 1413180,
+        "judge_output": 37795
+      },
+      "D": {
+        "题数": 150,
+        "联合达标": 86,
+        "答对": 93,
+        "引用支持": 111,
+        "澄清": 3,
+        "原生无证据且未重答": 1,
+        "答案未知": 13,
+        "引用未知": 5,
+        "耗时中位秒": 590.97,
+        "耗时P95秒": 765.85,
+        "裁判耗时中位秒": 36.57,
+        "裁判耗时P95秒": 79.04,
+        "回读成功题": 92,
+        "search": 118,
+        "pdf_trigger": 97,
+        "pages": 182,
+        "input": 15482348,
+        "output": 393975,
+        "unknown": 22,
+        "judge_input": 1438640,
+        "judge_output": 35867
+      }
+    },
+    "配对": {
+      "DR": {
+        "joint": {
+          "救回": 71,
+          "退步": 1,
+          "净增": 70,
+          "百分点区间": [
+            38.0,
+            55.33
+          ]
+        },
+        "answer_correct": {
+          "救回": 71,
+          "退步": 1,
+          "净增": 70,
+          "百分点区间": [
+            38.67,
+            54.67
+          ],
+          "错到对": 70,
+          "对到错": 1,
+          "未知到对": 1,
+          "对到未知": 0
+        }
+      },
+      "AR": {
+        "joint": {
+          "救回": 9,
+          "退步": 14,
+          "净增": -5,
+          "百分点区间": [
+            -10.0,
+            2.67
+          ]
+        },
+        "answer_correct": {
+          "救回": 15,
+          "退步": 19,
+          "净增": -4,
+          "百分点区间": [
+            -10.0,
+            4.67
+          ],
+          "错到对": 15,
+          "对到错": 19,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "BA": {
+        "joint": {
+          "救回": 34,
+          "退步": 5,
+          "净增": 29,
+          "百分点区间": [
+            12.0,
+            27.33
+          ]
+        },
+        "answer_correct": {
+          "救回": 39,
+          "退步": 7,
+          "净增": 32,
+          "百分点区间": [
+            13.33,
+            29.33
+          ],
+          "错到对": 39,
+          "对到错": 7,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "CA": {
+        "joint": {
+          "救回": 65,
+          "退步": 0,
+          "净增": 65,
+          "百分点区间": [
+            35.33,
+            51.33
+          ]
+        },
+        "answer_correct": {
+          "救回": 65,
+          "退步": 0,
+          "净增": 65,
+          "百分点区间": [
+            35.33,
+            51.33
+          ],
+          "错到对": 65,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DB": {
+        "joint": {
+          "救回": 46,
+          "退步": 0,
+          "净增": 46,
+          "百分点区间": [
+            23.33,
+            38.0
+          ]
+        },
+        "answer_correct": {
+          "救回": 42,
+          "退步": 0,
+          "净增": 42,
+          "百分点区间": [
+            20.67,
+            35.33
+          ],
+          "错到对": 42,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DC": {
+        "joint": {
+          "救回": 21,
+          "退步": 11,
+          "净增": 10,
+          "百分点区间": [
+            -0.67,
+            14.0
+          ]
+        },
+        "answer_correct": {
+          "救回": 17,
+          "退步": 8,
+          "净增": 9,
+          "百分点区间": [
+            -0.67,
+            12.67
+          ],
+          "错到对": 17,
+          "对到错": 7,
+          "未知到对": 0,
+          "对到未知": 1
+        }
+      }
+    },
+    "交互": {
+      "题数差": -19,
+      "百分点区间": [
+        -21.33,
+        -4.0
+      ],
+      "按四组达标组合": {
+        "0000": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00005",
+            "financebench_id_00080",
+            "financebench_id_00215",
+            "financebench_id_00283",
+            "financebench_id_00288",
+            "financebench_id_00299",
+            "financebench_id_00464",
+            "financebench_id_00494",
+            "financebench_id_00499",
+            "financebench_id_00517",
+            "financebench_id_00521",
+            "financebench_id_00540",
+            "financebench_id_00585",
+            "financebench_id_00601",
+            "financebench_id_00606",
+            "financebench_id_00685",
+            "financebench_id_00735",
+            "financebench_id_00790",
+            "financebench_id_00822",
+            "financebench_id_00859",
+            "financebench_id_00882",
+            "financebench_id_01091",
+            "financebench_id_01107",
+            "financebench_id_01226",
+            "financebench_id_01319",
+            "financebench_id_01328",
+            "financebench_id_01858",
+            "financebench_id_01902",
+            "financebench_id_01911",
+            "financebench_id_01936",
+            "financebench_id_02119",
+            "financebench_id_02416",
+            "financebench_id_02419",
+            "financebench_id_03069",
+            "financebench_id_03473",
+            "financebench_id_03620",
+            "financebench_id_03849",
+            "financebench_id_03856",
+            "financebench_id_03882",
+            "financebench_id_04080",
+            "financebench_id_04254",
+            "financebench_id_04458",
+            "financebench_id_04672",
+            "financebench_id_04854",
+            "financebench_id_04980",
+            "financebench_id_05718",
+            "financebench_id_06247",
+            "financebench_id_06272",
+            "financebench_id_06741",
+            "financebench_id_07966",
+            "financebench_id_08286",
+            "financebench_id_10130",
+            "financebench_id_10420"
+          ]
+        },
+        "0001": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00070",
+            "financebench_id_00394",
+            "financebench_id_00669",
+            "financebench_id_00711",
+            "financebench_id_00839",
+            "financebench_id_01079",
+            "financebench_id_01865",
+            "financebench_id_02024",
+            "financebench_id_03718",
+            "financebench_id_03838",
+            "financebench_id_04103"
+          ]
+        },
+        "0011": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00206",
+            "financebench_id_00216",
+            "financebench_id_00438",
+            "financebench_id_00476",
+            "financebench_id_00702",
+            "financebench_id_00746",
+            "financebench_id_00941",
+            "financebench_id_01198",
+            "financebench_id_01275",
+            "financebench_id_01346",
+            "financebench_id_01482",
+            "financebench_id_01484",
+            "financebench_id_01488",
+            "financebench_id_01490",
+            "financebench_id_01935",
+            "financebench_id_01964",
+            "financebench_id_01981",
+            "financebench_id_02981",
+            "financebench_id_02987",
+            "financebench_id_03471",
+            "financebench_id_04171",
+            "financebench_id_04302",
+            "financebench_id_04417",
+            "financebench_id_04481",
+            "financebench_id_04660",
+            "financebench_id_04700",
+            "financebench_id_04735",
+            "financebench_id_04784",
+            "financebench_id_05915",
+            "financebench_id_06655",
+            "financebench_id_07507",
+            "financebench_id_09724",
+            "financebench_id_10499"
+          ]
+        },
+        "0101": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00222",
+            "financebench_id_00302",
+            "financebench_id_00382",
+            "financebench_id_00591",
+            "financebench_id_00807",
+            "financebench_id_01148",
+            "financebench_id_01244",
+            "financebench_id_01474",
+            "financebench_id_01928",
+            "financebench_id_10136"
+          ]
+        },
+        "0111": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00407",
+            "financebench_id_00563",
+            "financebench_id_00678",
+            "financebench_id_00684",
+            "financebench_id_00720",
+            "financebench_id_00757",
+            "financebench_id_00799",
+            "financebench_id_00917",
+            "financebench_id_00956",
+            "financebench_id_01077",
+            "financebench_id_01163",
+            "financebench_id_01254",
+            "financebench_id_01279",
+            "financebench_id_01351",
+            "financebench_id_01476",
+            "financebench_id_01487",
+            "financebench_id_01930",
+            "financebench_id_02049",
+            "financebench_id_03029",
+            "financebench_id_03531",
+            "financebench_id_04209",
+            "financebench_id_04412",
+            "financebench_id_08135",
+            "financebench_id_10285"
+          ]
+        },
+        "1111": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00460",
+            "financebench_id_00552",
+            "financebench_id_00566",
+            "financebench_id_00705",
+            "financebench_id_00723",
+            "financebench_id_02608"
+          ]
+        },
+        "1010": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00603",
+            "financebench_id_00605",
+            "financebench_id_07661"
+          ]
+        },
+        "0010": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00651",
+            "financebench_id_00724",
+            "financebench_id_01009",
+            "financebench_id_01028",
+            "financebench_id_01290",
+            "financebench_id_01912",
+            "financebench_id_03031",
+            "financebench_id_03282"
+          ]
+        },
+        "1011": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00995",
+            "financebench_id_01491"
+          ]
+        }
+      }
+    }
+  },
+  "剔除验收题": {
+    "各组": {
+      "R": {
+        "题数": 146,
+        "联合达标": 16,
+        "答对": 23,
+        "引用支持": 31,
+        "澄清": 0,
+        "原生无证据且未重答": 39,
+        "答案未知": 11,
+        "引用未知": 48,
+        "耗时中位秒": 349.97,
+        "耗时P95秒": 465.35,
+        "裁判耗时中位秒": 64.78,
+        "裁判耗时P95秒": 131.73,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 11141705,
+        "output": 247283,
+        "unknown": 43,
+        "judge_input": 1291193,
+        "judge_output": 37312
+      },
+      "A": {
+        "题数": 146,
+        "联合达标": 11,
+        "答对": 19,
+        "引用支持": 24,
+        "澄清": 2,
+        "原生无证据且未重答": 73,
+        "答案未知": 10,
+        "引用未知": 79,
+        "耗时中位秒": 303.72,
+        "耗时P95秒": 547.95,
+        "裁判耗时中位秒": 64.31,
+        "裁判耗时P95秒": 128.7,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 8340048,
+        "output": 199230,
+        "unknown": 38,
+        "judge_input": 1267832,
+        "judge_output": 33566
+      },
+      "B": {
+        "题数": 146,
+        "联合达标": 40,
+        "答对": 51,
+        "引用支持": 73,
+        "澄清": 2,
+        "原生无证据且未重答": 10,
+        "答案未知": 11,
+        "引用未知": 18,
+        "耗时中位秒": 510.05,
+        "耗时P95秒": 680.64,
+        "裁判耗时中位秒": 36.03,
+        "裁判耗时P95秒": 99.88,
+        "回读成功题": 0,
+        "search": 115,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 13369162,
+        "output": 362851,
+        "unknown": 14,
+        "judge_input": 1392810,
+        "judge_output": 40401
+      },
+      "C": {
+        "题数": 146,
+        "联合达标": 75,
+        "答对": 82,
+        "引用支持": 103,
+        "澄清": 2,
+        "原生无证据且未重答": 1,
+        "答案未知": 12,
+        "引用未知": 6,
+        "耗时中位秒": 487.99,
+        "耗时P95秒": 733.36,
+        "裁判耗时中位秒": 62.06,
+        "裁判耗时P95秒": 126.66,
+        "回读成功题": 119,
+        "search": 0,
+        "pdf_trigger": 126,
+        "pages": 235,
+        "input": 10541100,
+        "output": 233135,
+        "unknown": 38,
+        "judge_input": 1372028,
+        "judge_output": 36838
+      },
+      "D": {
+        "题数": 146,
+        "联合达标": 83,
+        "答对": 90,
+        "引用支持": 108,
+        "澄清": 2,
+        "原生无证据且未重答": 1,
+        "答案未知": 13,
+        "引用未知": 4,
+        "耗时中位秒": 590.97,
+        "耗时P95秒": 765.85,
+        "裁判耗时中位秒": 35.39,
+        "裁判耗时P95秒": 71.55,
+        "回读成功题": 89,
+        "search": 115,
+        "pdf_trigger": 94,
+        "pages": 176,
+        "input": 15177918,
+        "output": 388808,
+        "unknown": 14,
+        "judge_input": 1398812,
+        "judge_output": 34802
+      }
+    },
+    "配对": {
+      "DR": {
+        "joint": {
+          "救回": 68,
+          "退步": 1,
+          "净增": 67,
+          "百分点区间": [
+            37.67,
+            54.11
+          ]
+        },
+        "answer_correct": {
+          "救回": 68,
+          "退步": 1,
+          "净增": 67,
+          "百分点区间": [
+            37.67,
+            54.11
+          ],
+          "错到对": 67,
+          "对到错": 1,
+          "未知到对": 1,
+          "对到未知": 0
+        }
+      },
+      "AR": {
+        "joint": {
+          "救回": 9,
+          "退步": 14,
+          "净增": -5,
+          "百分点区间": [
+            -9.59,
+            2.74
+          ]
+        },
+        "answer_correct": {
+          "救回": 15,
+          "退步": 19,
+          "净增": -4,
+          "百分点区间": [
+            -10.27,
+            4.79
+          ],
+          "错到对": 15,
+          "对到错": 19,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "BA": {
+        "joint": {
+          "救回": 34,
+          "退步": 5,
+          "净增": 29,
+          "百分点区间": [
+            11.64,
+            28.08
+          ]
+        },
+        "answer_correct": {
+          "救回": 39,
+          "退步": 7,
+          "净增": 32,
+          "百分点区间": [
+            13.7,
+            30.14
+          ],
+          "错到对": 39,
+          "对到错": 7,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "CA": {
+        "joint": {
+          "救回": 64,
+          "退步": 0,
+          "净增": 64,
+          "百分点区间": [
+            36.3,
+            52.05
+          ]
+        },
+        "answer_correct": {
+          "救回": 63,
+          "退步": 0,
+          "净增": 63,
+          "百分点区间": [
+            34.93,
+            51.37
+          ],
+          "错到对": 63,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DB": {
+        "joint": {
+          "救回": 43,
+          "退步": 0,
+          "净增": 43,
+          "百分点区间": [
+            21.92,
+            36.99
+          ]
+        },
+        "answer_correct": {
+          "救回": 39,
+          "退步": 0,
+          "净增": 39,
+          "百分点区间": [
+            19.86,
+            33.56
+          ],
+          "错到对": 39,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DC": {
+        "joint": {
+          "救回": 19,
+          "退步": 11,
+          "净增": 8,
+          "百分点区间": [
+            -2.05,
+            12.33
+          ]
+        },
+        "answer_correct": {
+          "救回": 16,
+          "退步": 8,
+          "净增": 8,
+          "百分点区间": [
+            -0.68,
+            11.64
+          ],
+          "错到对": 16,
+          "对到错": 7,
+          "未知到对": 0,
+          "对到未知": 1
+        }
+      }
+    },
+    "交互": {
+      "题数差": -21,
+      "百分点区间": [
+        -23.29,
+        -6.16
+      ],
+      "按四组达标组合": {
+        "0000": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00005",
+            "financebench_id_00080",
+            "financebench_id_00215",
+            "financebench_id_00283",
+            "financebench_id_00299",
+            "financebench_id_00464",
+            "financebench_id_00494",
+            "financebench_id_00499",
+            "financebench_id_00517",
+            "financebench_id_00521",
+            "financebench_id_00540",
+            "financebench_id_00585",
+            "financebench_id_00601",
+            "financebench_id_00606",
+            "financebench_id_00685",
+            "financebench_id_00735",
+            "financebench_id_00790",
+            "financebench_id_00822",
+            "financebench_id_00859",
+            "financebench_id_00882",
+            "financebench_id_01091",
+            "financebench_id_01107",
+            "financebench_id_01226",
+            "financebench_id_01319",
+            "financebench_id_01328",
+            "financebench_id_01858",
+            "financebench_id_01902",
+            "financebench_id_01911",
+            "financebench_id_01936",
+            "financebench_id_02119",
+            "financebench_id_02416",
+            "financebench_id_02419",
+            "financebench_id_03069",
+            "financebench_id_03473",
+            "financebench_id_03620",
+            "financebench_id_03849",
+            "financebench_id_03856",
+            "financebench_id_03882",
+            "financebench_id_04080",
+            "financebench_id_04254",
+            "financebench_id_04458",
+            "financebench_id_04672",
+            "financebench_id_04854",
+            "financebench_id_04980",
+            "financebench_id_05718",
+            "financebench_id_06247",
+            "financebench_id_06272",
+            "financebench_id_06741",
+            "financebench_id_07966",
+            "financebench_id_08286",
+            "financebench_id_10130",
+            "financebench_id_10420"
+          ]
+        },
+        "0001": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00070",
+            "financebench_id_00394",
+            "financebench_id_00669",
+            "financebench_id_00711",
+            "financebench_id_00839",
+            "financebench_id_01865",
+            "financebench_id_03718",
+            "financebench_id_03838",
+            "financebench_id_04103"
+          ]
+        },
+        "0011": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00206",
+            "financebench_id_00216",
+            "financebench_id_00438",
+            "financebench_id_00476",
+            "financebench_id_00702",
+            "financebench_id_00746",
+            "financebench_id_00941",
+            "financebench_id_01198",
+            "financebench_id_01275",
+            "financebench_id_01346",
+            "financebench_id_01482",
+            "financebench_id_01484",
+            "financebench_id_01488",
+            "financebench_id_01490",
+            "financebench_id_01935",
+            "financebench_id_01964",
+            "financebench_id_01981",
+            "financebench_id_02981",
+            "financebench_id_02987",
+            "financebench_id_03471",
+            "financebench_id_04171",
+            "financebench_id_04302",
+            "financebench_id_04417",
+            "financebench_id_04481",
+            "financebench_id_04660",
+            "financebench_id_04700",
+            "financebench_id_04735",
+            "financebench_id_04784",
+            "financebench_id_06655",
+            "financebench_id_07507",
+            "financebench_id_09724",
+            "financebench_id_10499"
+          ]
+        },
+        "0101": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00222",
+            "financebench_id_00302",
+            "financebench_id_00382",
+            "financebench_id_00591",
+            "financebench_id_00807",
+            "financebench_id_01148",
+            "financebench_id_01244",
+            "financebench_id_01474",
+            "financebench_id_01928",
+            "financebench_id_10136"
+          ]
+        },
+        "0111": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00407",
+            "financebench_id_00563",
+            "financebench_id_00678",
+            "financebench_id_00684",
+            "financebench_id_00720",
+            "financebench_id_00757",
+            "financebench_id_00799",
+            "financebench_id_00917",
+            "financebench_id_00956",
+            "financebench_id_01077",
+            "financebench_id_01163",
+            "financebench_id_01254",
+            "financebench_id_01279",
+            "financebench_id_01351",
+            "financebench_id_01476",
+            "financebench_id_01487",
+            "financebench_id_01930",
+            "financebench_id_02049",
+            "financebench_id_03029",
+            "financebench_id_03531",
+            "financebench_id_04209",
+            "financebench_id_04412",
+            "financebench_id_08135",
+            "financebench_id_10285"
+          ]
+        },
+        "1111": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00460",
+            "financebench_id_00552",
+            "financebench_id_00566",
+            "financebench_id_00705",
+            "financebench_id_00723",
+            "financebench_id_02608"
+          ]
+        },
+        "1010": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00603",
+            "financebench_id_00605",
+            "financebench_id_07661"
+          ]
+        },
+        "0010": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00651",
+            "financebench_id_00724",
+            "financebench_id_01009",
+            "financebench_id_01028",
+            "financebench_id_01290",
+            "financebench_id_01912",
+            "financebench_id_03031",
+            "financebench_id_03282"
+          ]
+        },
+        "1011": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00995",
+            "financebench_id_01491"
+          ]
+        }
+      }
+    }
+  },
+  "tune": {
+    "各组": {
+      "R": {
+        "题数": 88,
+        "联合达标": 8,
+        "答对": 10,
+        "引用支持": 18,
+        "澄清": 0,
+        "原生无证据且未重答": 26,
+        "答案未知": 9,
+        "引用未知": 33,
+        "耗时中位秒": 345.73,
+        "耗时P95秒": 507.69,
+        "裁判耗时中位秒": 63.36,
+        "裁判耗时P95秒": 142.13,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 6039521,
+        "output": 145060,
+        "unknown": 30,
+        "judge_input": 783535,
+        "judge_output": 21764
+      },
+      "A": {
+        "题数": 88,
+        "联合达标": 8,
+        "答对": 11,
+        "引用支持": 17,
+        "澄清": 1,
+        "原生无证据且未重答": 40,
+        "答案未知": 7,
+        "引用未知": 45,
+        "耗时中位秒": 358.19,
+        "耗时P95秒": 554.54,
+        "裁判耗时中位秒": 77.0,
+        "裁判耗时P95秒": 138.36,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 4865849,
+        "output": 129673,
+        "unknown": 7,
+        "judge_input": 766323,
+        "judge_output": 20144
+      },
+      "B": {
+        "题数": 88,
+        "联合达标": 20,
+        "答对": 25,
+        "引用支持": 44,
+        "澄清": 1,
+        "原生无证据且未重答": 8,
+        "答案未知": 8,
+        "引用未知": 14,
+        "耗时中位秒": 537.67,
+        "耗时P95秒": 680.64,
+        "裁判耗时中位秒": 36.87,
+        "裁判耗时P95秒": 113.47,
+        "回读成功题": 0,
+        "search": 73,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 6874983,
+        "output": 207055,
+        "unknown": 3,
+        "judge_input": 836881,
+        "judge_output": 24521
+      },
+      "C": {
+        "题数": 88,
+        "联合达标": 46,
+        "答对": 50,
+        "引用支持": 60,
+        "澄清": 1,
+        "原生无证据且未重答": 1,
+        "答案未知": 9,
+        "引用未知": 5,
+        "耗时中位秒": 530.2,
+        "耗时P95秒": 790.51,
+        "裁判耗时中位秒": 68.72,
+        "裁判耗时P95秒": 130.12,
+        "回读成功题": 70,
+        "search": 0,
+        "pdf_trigger": 76,
+        "pages": 137,
+        "input": 6179849,
+        "output": 150156,
+        "unknown": 7,
+        "judge_input": 823070,
+        "judge_output": 21703
+      },
+      "D": {
+        "题数": 88,
+        "联合达标": 48,
+        "答对": 51,
+        "引用支持": 63,
+        "澄清": 1,
+        "原生无证据且未重答": 0,
+        "答案未知": 9,
+        "引用未知": 2,
+        "耗时中位秒": 603.48,
+        "耗时P95秒": 765.85,
+        "裁判耗时中位秒": 37.15,
+        "裁判耗时P95秒": 79.04,
+        "回读成功题": 57,
+        "search": 73,
+        "pdf_trigger": 61,
+        "pages": 113,
+        "input": 7967628,
+        "output": 223345,
+        "unknown": 3,
+        "judge_input": 841862,
+        "judge_output": 21174
+      }
+    },
+    "配对": {
+      "DR": {
+        "joint": {
+          "救回": 40,
+          "退步": 0,
+          "净增": 40,
+          "百分点区间": [
+            35.23,
+            55.68
+          ]
+        },
+        "answer_correct": {
+          "救回": 42,
+          "退步": 1,
+          "净增": 41,
+          "百分点区间": [
+            35.23,
+            57.95
+          ],
+          "错到对": 41,
+          "对到错": 1,
+          "未知到对": 1,
+          "对到未知": 0
+        }
+      },
+      "AR": {
+        "joint": {
+          "救回": 7,
+          "退步": 7,
+          "净增": 0,
+          "百分点区间": [
+            -7.95,
+            7.95
+          ]
+        },
+        "answer_correct": {
+          "救回": 10,
+          "退步": 9,
+          "净增": 1,
+          "百分点区间": [
+            -9.09,
+            11.36
+          ],
+          "错到对": 10,
+          "对到错": 9,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "BA": {
+        "joint": {
+          "救回": 16,
+          "退步": 4,
+          "净增": 12,
+          "百分点区间": [
+            4.55,
+            22.73
+          ]
+        },
+        "answer_correct": {
+          "救回": 19,
+          "退步": 5,
+          "净增": 14,
+          "百分点区间": [
+            5.68,
+            26.14
+          ],
+          "错到对": 19,
+          "对到错": 5,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "CA": {
+        "joint": {
+          "救回": 38,
+          "退步": 0,
+          "净增": 38,
+          "百分点区间": [
+            32.95,
+            53.41
+          ]
+        },
+        "answer_correct": {
+          "救回": 39,
+          "退步": 0,
+          "净增": 39,
+          "百分点区间": [
+            34.09,
+            54.55
+          ],
+          "错到对": 39,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DB": {
+        "joint": {
+          "救回": 28,
+          "退步": 0,
+          "净增": 28,
+          "百分点区间": [
+            22.73,
+            42.05
+          ]
+        },
+        "answer_correct": {
+          "救回": 26,
+          "退步": 0,
+          "净增": 26,
+          "百分点区间": [
+            20.45,
+            39.77
+          ],
+          "错到对": 26,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DC": {
+        "joint": {
+          "救回": 9,
+          "退步": 7,
+          "净增": 2,
+          "百分点区间": [
+            -6.82,
+            11.36
+          ]
+        },
+        "answer_correct": {
+          "救回": 8,
+          "退步": 7,
+          "净增": 1,
+          "百分点区间": [
+            -7.95,
+            10.23
+          ],
+          "错到对": 8,
+          "对到错": 6,
+          "未知到对": 0,
+          "对到未知": 1
+        }
+      }
+    },
+    "交互": {
+      "题数差": -10,
+      "百分点区间": [
+        -22.73,
+        -1.14
+      ],
+      "按四组达标组合": {
+        "0000": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00005",
+            "financebench_id_00080",
+            "financebench_id_00215",
+            "financebench_id_00283",
+            "financebench_id_00499",
+            "financebench_id_00521",
+            "financebench_id_00540",
+            "financebench_id_00601",
+            "financebench_id_00606",
+            "financebench_id_00735",
+            "financebench_id_00859",
+            "financebench_id_00882",
+            "financebench_id_01226",
+            "financebench_id_01319",
+            "financebench_id_01328",
+            "financebench_id_01858",
+            "financebench_id_02416",
+            "financebench_id_02419",
+            "financebench_id_03069",
+            "financebench_id_03473",
+            "financebench_id_03620",
+            "financebench_id_04080",
+            "financebench_id_04254",
+            "financebench_id_04458",
+            "financebench_id_04672",
+            "financebench_id_04980",
+            "financebench_id_05718",
+            "financebench_id_06247",
+            "financebench_id_06272",
+            "financebench_id_06741",
+            "financebench_id_07966",
+            "financebench_id_10130",
+            "financebench_id_10420"
+          ]
+        },
+        "0001": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00070",
+            "financebench_id_00669",
+            "financebench_id_00711",
+            "financebench_id_01865",
+            "financebench_id_02024"
+          ]
+        },
+        "0011": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00216",
+            "financebench_id_00476",
+            "financebench_id_00702",
+            "financebench_id_00746",
+            "financebench_id_00941",
+            "financebench_id_01198",
+            "financebench_id_01346",
+            "financebench_id_01482",
+            "financebench_id_01484",
+            "financebench_id_01488",
+            "financebench_id_01490",
+            "financebench_id_01964",
+            "financebench_id_01981",
+            "financebench_id_02981",
+            "financebench_id_02987",
+            "financebench_id_04302",
+            "financebench_id_04481",
+            "financebench_id_04700",
+            "financebench_id_04784",
+            "financebench_id_09724",
+            "financebench_id_10499"
+          ]
+        },
+        "0101": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00222",
+            "financebench_id_00302",
+            "financebench_id_00807",
+            "financebench_id_01474"
+          ]
+        },
+        "1111": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00552",
+            "financebench_id_00566",
+            "financebench_id_00705",
+            "financebench_id_00723"
+          ]
+        },
+        "0111": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00563",
+            "financebench_id_00720",
+            "financebench_id_00757",
+            "financebench_id_00917",
+            "financebench_id_00956",
+            "financebench_id_01163",
+            "financebench_id_01279",
+            "financebench_id_01351",
+            "financebench_id_01476",
+            "financebench_id_01487",
+            "financebench_id_03029",
+            "financebench_id_03531"
+          ]
+        },
+        "1010": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00603",
+            "financebench_id_00605"
+          ]
+        },
+        "0010": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00651",
+            "financebench_id_00724",
+            "financebench_id_01009",
+            "financebench_id_01028",
+            "financebench_id_03282"
+          ]
+        },
+        "1011": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00995",
+            "financebench_id_01491"
+          ]
+        }
+      }
+    }
+  },
+  "dev": {
+    "各组": {
+      "R": {
+        "题数": 39,
+        "联合达标": 6,
+        "答对": 8,
+        "引用支持": 9,
+        "澄清": 0,
+        "原生无证据且未重答": 12,
+        "答案未知": 1,
+        "引用未知": 12,
+        "耗时中位秒": 396.86,
+        "耗时P95秒": 409.89,
+        "裁判耗时中位秒": 88.2,
+        "裁判耗时P95秒": 131.33,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 2857226,
+        "output": 61092,
+        "unknown": 27,
+        "judge_input": 339133,
+        "judge_output": 10094
+      },
+      "A": {
+        "题数": 39,
+        "联合达标": 3,
+        "答对": 5,
+        "引用支持": 6,
+        "澄清": 1,
+        "原生无证据且未重答": 22,
+        "答案未知": 1,
+        "引用未知": 23,
+        "耗时中位秒": 294.67,
+        "耗时P95秒": 423.73,
+        "裁判耗时中位秒": 59.67,
+        "裁判耗时P95秒": 124.01,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 2029935,
+        "output": 42806,
+        "unknown": 36,
+        "judge_input": 331300,
+        "judge_output": 8473
+      },
+      "B": {
+        "题数": 39,
+        "联合达标": 14,
+        "答对": 16,
+        "引用支持": 20,
+        "澄清": 1,
+        "原生无证据且未重答": 2,
+        "答案未知": 1,
+        "引用未知": 4,
+        "耗时中位秒": 498.04,
+        "耗时P95秒": 679.89,
+        "裁判耗时中位秒": 36.99,
+        "裁判耗时P95秒": 126.16,
+        "回读成功题": 0,
+        "search": 28,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 4022232,
+        "output": 98869,
+        "unknown": 19,
+        "judge_input": 366439,
+        "judge_output": 10375
+      },
+      "C": {
+        "题数": 39,
+        "联合达标": 19,
+        "答对": 21,
+        "引用支持": 29,
+        "澄清": 1,
+        "原生无证据且未重答": 0,
+        "答案未知": 2,
+        "引用未知": 1,
+        "耗时中位秒": 439.7,
+        "耗时P95秒": 534.74,
+        "裁判耗时中位秒": 62.01,
+        "裁判耗时P95秒": 109.38,
+        "回读成功题": 32,
+        "search": 0,
+        "pdf_trigger": 33,
+        "pages": 64,
+        "input": 2610213,
+        "output": 52054,
+        "unknown": 36,
+        "judge_input": 370200,
+        "judge_output": 9969
+      },
+      "D": {
+        "题数": 39,
+        "联合达标": 22,
+        "答对": 24,
+        "引用支持": 30,
+        "澄清": 1,
+        "原生无证据且未重答": 1,
+        "答案未知": 2,
+        "引用未知": 2,
+        "耗时中位秒": 574.58,
+        "耗时P95秒": 774.91,
+        "裁判耗时中位秒": 37.76,
+        "裁判耗时P95秒": 112.21,
+        "回读成功题": 22,
+        "search": 28,
+        "pdf_trigger": 23,
+        "pages": 44,
+        "input": 4500535,
+        "output": 105323,
+        "unknown": 19,
+        "judge_input": 371986,
+        "judge_output": 9417
+      }
+    },
+    "配对": {
+      "DR": {
+        "joint": {
+          "救回": 17,
+          "退步": 1,
+          "净增": 16,
+          "百分点区间": [
+            23.08,
+            58.97
+          ]
+        },
+        "answer_correct": {
+          "救回": 16,
+          "退步": 0,
+          "净增": 16,
+          "百分点区间": [
+            25.64,
+            56.41
+          ],
+          "错到对": 16,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "AR": {
+        "joint": {
+          "救回": 2,
+          "退步": 5,
+          "净增": -3,
+          "百分点区间": [
+            -20.51,
+            5.13
+          ]
+        },
+        "answer_correct": {
+          "救回": 3,
+          "退步": 6,
+          "净增": -3,
+          "百分点区间": [
+            -23.08,
+            7.69
+          ],
+          "错到对": 3,
+          "对到错": 6,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "BA": {
+        "joint": {
+          "救回": 12,
+          "退步": 1,
+          "净增": 11,
+          "百分点区间": [
+            12.82,
+            43.59
+          ]
+        },
+        "answer_correct": {
+          "救回": 11,
+          "退步": 0,
+          "净增": 11,
+          "百分点区间": [
+            15.38,
+            43.59
+          ],
+          "错到对": 11,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "CA": {
+        "joint": {
+          "救回": 16,
+          "退步": 0,
+          "净增": 16,
+          "百分点区间": [
+            25.64,
+            56.41
+          ]
+        },
+        "answer_correct": {
+          "救回": 16,
+          "退步": 0,
+          "净增": 16,
+          "百分点区间": [
+            25.64,
+            56.41
+          ],
+          "错到对": 16,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DB": {
+        "joint": {
+          "救回": 8,
+          "退步": 0,
+          "净增": 8,
+          "百分点区间": [
+            7.69,
+            33.33
+          ]
+        },
+        "answer_correct": {
+          "救回": 8,
+          "退步": 0,
+          "净增": 8,
+          "百分点区间": [
+            7.69,
+            33.33
+          ],
+          "错到对": 8,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DC": {
+        "joint": {
+          "救回": 6,
+          "退步": 3,
+          "净增": 3,
+          "百分点区间": [
+            -7.69,
+            23.08
+          ]
+        },
+        "answer_correct": {
+          "救回": 4,
+          "退步": 1,
+          "净增": 3,
+          "百分点区间": [
+            -2.56,
+            17.95
+          ],
+          "错到对": 4,
+          "对到错": 1,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      }
+    },
+    "交互": {
+      "题数差": -8,
+      "百分点区间": [
+        -35.9,
+        -5.13
+      ],
+      "按四组达标组合": {
+        "0000": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00288",
+            "financebench_id_00464",
+            "financebench_id_00494",
+            "financebench_id_00517",
+            "financebench_id_00585",
+            "financebench_id_00685",
+            "financebench_id_00790",
+            "financebench_id_01091",
+            "financebench_id_01107",
+            "financebench_id_01902",
+            "financebench_id_01911",
+            "financebench_id_01936",
+            "financebench_id_03849",
+            "financebench_id_03882"
+          ]
+        },
+        "0101": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00382",
+            "financebench_id_01148",
+            "financebench_id_01244",
+            "financebench_id_01928"
+          ]
+        },
+        "0111": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_00407",
+            "financebench_id_00678",
+            "financebench_id_00684",
+            "financebench_id_00799",
+            "financebench_id_01077",
+            "financebench_id_01254",
+            "financebench_id_01930",
+            "financebench_id_10285"
+          ]
+        },
+        "1111": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00460",
+            "financebench_id_02608"
+          ]
+        },
+        "0001": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_01079",
+            "financebench_id_03838"
+          ]
+        },
+        "0011": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_01275",
+            "financebench_id_01935",
+            "financebench_id_04171",
+            "financebench_id_04417",
+            "financebench_id_04660",
+            "financebench_id_05915"
+          ]
+        },
+        "0010": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_01290",
+            "financebench_id_01912"
+          ]
+        },
+        "1010": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_07661"
+          ]
+        }
+      }
+    }
+  },
+  "test": {
+    "各组": {
+      "R": {
+        "题数": 23,
+        "联合达标": 2,
+        "答对": 5,
+        "引用支持": 4,
+        "澄清": 0,
+        "原生无证据且未重答": 2,
+        "答案未知": 1,
+        "引用未知": 4,
+        "耗时中位秒": 341.3,
+        "耗时P95秒": 403.86,
+        "裁判耗时中位秒": 63.35,
+        "裁判耗时P95秒": 122.25,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 2381960,
+        "output": 44498,
+        "unknown": 0,
+        "judge_input": 207864,
+        "judge_output": 6410
+      },
+      "A": {
+        "题数": 23,
+        "联合达标": 0,
+        "答对": 3,
+        "引用支持": 1,
+        "澄清": 1,
+        "原生无证据且未重答": 11,
+        "答案未知": 2,
+        "引用未知": 12,
+        "耗时中位秒": 243.55,
+        "耗时P95秒": 385.3,
+        "裁判耗时中位秒": 56.31,
+        "裁判耗时P95秒": 96.36,
+        "回读成功题": 0,
+        "search": 0,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 1543344,
+        "output": 28906,
+        "unknown": 10,
+        "judge_input": 210090,
+        "judge_output": 5907
+      },
+      "B": {
+        "题数": 23,
+        "联合达标": 6,
+        "答对": 10,
+        "引用支持": 10,
+        "澄清": 1,
+        "原生无证据且未重答": 1,
+        "答案未知": 2,
+        "引用未知": 2,
+        "耗时中位秒": 469.8,
+        "耗时P95秒": 699.44,
+        "裁判耗时中位秒": 30.6,
+        "裁判耗时P95秒": 65.79,
+        "回读成功题": 0,
+        "search": 17,
+        "pdf_trigger": 0,
+        "pages": 0,
+        "input": 2730260,
+        "output": 61304,
+        "unknown": 0,
+        "judge_input": 226716,
+        "judge_output": 6572
+      },
+      "C": {
+        "题数": 23,
+        "联合达标": 11,
+        "答对": 13,
+        "引用支持": 15,
+        "澄清": 1,
+        "原生无证据且未重答": 0,
+        "答案未知": 1,
+        "引用未知": 1,
+        "耗时中位秒": 386.1,
+        "耗时P95秒": 534.05,
+        "裁判耗时中位秒": 35.11,
+        "裁判耗时P95秒": 65.99,
+        "回读成功题": 20,
+        "search": 0,
+        "pdf_trigger": 20,
+        "pages": 40,
+        "input": 1917248,
+        "output": 34056,
+        "unknown": 10,
+        "judge_input": 219910,
+        "judge_output": 6123
+      },
+      "D": {
+        "题数": 23,
+        "联合达标": 16,
+        "答对": 18,
+        "引用支持": 18,
+        "澄清": 1,
+        "原生无证据且未重答": 0,
+        "答案未知": 2,
+        "引用未知": 1,
+        "耗时中位秒": 525.58,
+        "耗时P95秒": 738.02,
+        "裁判耗时中位秒": 30.6,
+        "裁判耗时P95秒": 58.93,
+        "回读成功题": 13,
+        "search": 17,
+        "pdf_trigger": 13,
+        "pages": 25,
+        "input": 3014185,
+        "output": 65307,
+        "unknown": 0,
+        "judge_input": 224792,
+        "judge_output": 5276
+      }
+    },
+    "配对": {
+      "DR": {
+        "joint": {
+          "救回": 14,
+          "退步": 0,
+          "净增": 14,
+          "百分点区间": [
+            39.13,
+            78.26
+          ]
+        },
+        "answer_correct": {
+          "救回": 13,
+          "退步": 0,
+          "净增": 13,
+          "百分点区间": [
+            34.78,
+            73.91
+          ],
+          "错到对": 13,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "AR": {
+        "joint": {
+          "救回": 0,
+          "退步": 2,
+          "净增": -2,
+          "百分点区间": [
+            -21.74,
+            0.0
+          ]
+        },
+        "answer_correct": {
+          "救回": 2,
+          "退步": 4,
+          "净增": -2,
+          "百分点区间": [
+            -30.43,
+            13.04
+          ],
+          "错到对": 2,
+          "对到错": 4,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "BA": {
+        "joint": {
+          "救回": 6,
+          "退步": 0,
+          "净增": 6,
+          "百分点区间": [
+            8.7,
+            43.48
+          ]
+        },
+        "answer_correct": {
+          "救回": 9,
+          "退步": 2,
+          "净增": 7,
+          "百分点区间": [
+            4.35,
+            56.52
+          ],
+          "错到对": 9,
+          "对到错": 2,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "CA": {
+        "joint": {
+          "救回": 11,
+          "退步": 0,
+          "净增": 11,
+          "百分点区间": [
+            30.43,
+            69.57
+          ]
+        },
+        "answer_correct": {
+          "救回": 10,
+          "退步": 0,
+          "净增": 10,
+          "百分点区间": [
+            21.74,
+            65.22
+          ],
+          "错到对": 10,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DB": {
+        "joint": {
+          "救回": 10,
+          "退步": 0,
+          "净增": 10,
+          "百分点区间": [
+            21.74,
+            65.22
+          ]
+        },
+        "answer_correct": {
+          "救回": 8,
+          "退步": 0,
+          "净增": 8,
+          "百分点区间": [
+            17.39,
+            56.52
+          ],
+          "错到对": 8,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      },
+      "DC": {
+        "joint": {
+          "救回": 6,
+          "退步": 1,
+          "净增": 5,
+          "百分点区间": [
+            0.0,
+            43.48
+          ]
+        },
+        "answer_correct": {
+          "救回": 5,
+          "退步": 0,
+          "净增": 5,
+          "百分点区间": [
+            4.35,
+            39.13
+          ],
+          "错到对": 5,
+          "对到错": 0,
+          "未知到对": 0,
+          "对到未知": 0
+        }
+      }
+    },
+    "交互": {
+      "题数差": -1,
+      "百分点区间": [
+        -30.43,
+        21.74
+      ],
+      "按四组达标组合": {
+        "0011": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00206",
+            "financebench_id_00438",
+            "financebench_id_03471",
+            "financebench_id_04735",
+            "financebench_id_06655",
+            "financebench_id_07507"
+          ]
+        },
+        "0000": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00299",
+            "financebench_id_00822",
+            "financebench_id_02119",
+            "financebench_id_03856",
+            "financebench_id_04854",
+            "financebench_id_08286"
+          ]
+        },
+        "0001": {
+          "每题贡献": 1,
+          "题号": [
+            "financebench_id_00394",
+            "financebench_id_00839",
+            "financebench_id_03718",
+            "financebench_id_04103"
+          ]
+        },
+        "0101": {
+          "每题贡献": 0,
+          "题号": [
+            "financebench_id_00591",
+            "financebench_id_10136"
+          ]
+        },
+        "0111": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_02049",
+            "financebench_id_04209",
+            "financebench_id_04412",
+            "financebench_id_08135"
+          ]
+        },
+        "0010": {
+          "每题贡献": -1,
+          "题号": [
+            "financebench_id_03031"
+          ]
+        }
+      }
+    }
+  },
+  "实际桥接用量": {
+    "作答与连通探测": {
+      "桥已结束请求": 4685,
+      "成功": 4381,
+      "用量未知": 304,
+      "输入token": 38794322,
+      "输出token": 918114
+    },
+    "评分与连通探测": {
+      "桥已结束请求": 640,
+      "成功": 639,
+      "用量未知": 1,
+      "输入token": 5932198,
+      "输出token": 164618
+    }
+  }
+}
