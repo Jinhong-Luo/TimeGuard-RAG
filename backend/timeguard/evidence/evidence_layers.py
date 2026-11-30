@@ -92,6 +92,9 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
             async def node(state):
                 token = node_context.set((name, state.get("search_rounds")))
                 try:
+                    if current.get() and current.get().get("five_prefix"):
+                        current.get()["events"].append({"kind": "graph_node", "node": name,
+                                                        "round": state.get("search_rounds")})
                     return await action(state)
                 finally:
                     node_context.reset(token)
@@ -192,11 +195,16 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                 record["answer_question"] = trace["question"]
                 state = {**state, "question": trace["question"]}
                 record["enhancement"] = {}
-                slot["paired_chunks"], instruction = await enhance(
-                    trace["question"], trace["plan"], paired_documents, state, tools,
-                    generator.chunks_format, read, preview, record["enhancement"],
-                    cover_pair=not snapshot_spec.get("general_pdf_pairs", False),
-                )
+                prefix = trace.get("five_prefix")
+                if prefix != "A":
+                    slot["paired_chunks"], instruction = await enhance(
+                        trace["question"], trace["plan"], paired_documents, state, tools,
+                        generator.chunks_format, read, preview, record["enhancement"],
+                        cover_pair=not snapshot_spec.get("general_pdf_pairs", False), selection_only=bool(prefix),
+                    )
+                else:
+                    slot["paired_chunks"] = None
+                    record["enhancement"].update(supplement_calls=0, path="原生选块")
                 from timeguard.research.note_review import FINAL_DEFINITIONS, review_state
 
                 prior_instruction = instruction
@@ -209,9 +217,21 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
                     return check.get("body", {}).get("messages", [])
 
                 record["note_review"] = {}
-                state = await review_state(state, tools.chat_mdl, note_preview, record["note_review"])
-                if record["note_review"].get("status") != "已复核":
-                    instruction = prior_instruction
+                if prefix:
+                    from timeguard.evidence.formula_guard import check
+                    shown = await preview(slot["paired_chunks"], FINAL_DEFINITIONS)
+                    guard = check(trace["question"], shown, trace["plan"]["document_ids"], read)
+                    instruction = "\n".join(filter(None, (FINAL_DEFINITIONS, guard["instruction"])))
+                    delivered = await preview(slot["paired_chunks"], instruction)
+                    if digest(delivered) != digest(shown):
+                        instruction = FINAL_DEFINITIONS
+                        guard["instruction"] = ""
+                        guard["fallback"] = "计算说明会改变实收块"
+                    record["enhancement"]["calculation"] = guard
+                else:
+                    state = await review_state(state, tools.chat_mdl, note_preview, record["note_review"])
+                    if record["note_review"].get("status") != "已复核":
+                        instruction = prior_instruction
                 if instruction:
                     tools.system_prompt = (native_prompt or "") + "\n" + instruction
             if snapshot_spec["candidate"]=="route":
@@ -365,11 +385,15 @@ def install(generator, settings, current, tools_class, snapshot_spec=None):
             node,number = node_context.get()
             event = {"kind":"bridge_request","node":node,"search_round":number,
                      "phase":_CURRENT_PHASE.get(),"usage":None}
+            if state.get("five_prefix"):
+                event["request"] = json.loads(request.content)
             state["events"].append(event)
             try:
                 response = await transport(client,request,*args,**kwargs)
                 await response.aread()
                 event["http_status"] = response.status_code
+                if state.get("five_prefix"):
+                    event["response"] = response.text
                 try:
                     event.update(bridge_event(response))
                 except (ValueError,KeyError,TypeError):

@@ -162,6 +162,8 @@ async def native_worker(spec):
         async def bounded_filter(*args,**kwargs):
             selected=await native_filter(*args,**kwargs)
             trace=CURRENT.get()
+            if trace.get("five_prefix") == "R":
+                return selected
             allowed=intersect_scope(trace["plan"]["document_ids"],selected)
             trace["allowed"]=allowed
             return allowed or ["-999"]
@@ -172,6 +174,8 @@ async def native_worker(spec):
             print("TIMEGUARD_START " + json.dumps({"position": q["position"]}), flush=True)
         state = {"events": [], "retrieved": [], "prompt_blocks": [], "visible_ids": [], "citation_origin": "model"}
         state["question"] = q["question"]
+        if spec.get("five62"):
+            state["five_prefix"] = q["prefix"]
         if paired:
             state["pair_arm"] = q.get("pair_arm", "A1" if candidate == "pair_a1" else "A0")
         if spec.get("candidate") in ("page", "supplement"):
@@ -187,6 +191,8 @@ async def native_worker(spec):
             cfg = spec["arm_config"]
             dialog.rerank_id = cfg["rerank_id"]
             dialog.meta_data_filter = cfg["meta_data_filter"]
+            if state.get("five_prefix") == "R":
+                dialog.meta_data_filter = {}
             dialog.prompt_config = {**dialog.prompt_config, "reasoning": cfg["reasoning"], "keyword": cfg["keyword"]}
             if cfg["reasoning"]:
                 models = service.get_models(dialog)
@@ -196,7 +202,7 @@ async def native_worker(spec):
                 if not support:
                     raise ValueError("模型未声明工具能力，禁止把普通问答回退当作Agentic成功")
             messages = [{"role": "user", "content": q["question"]}]
-            if candidate in SCOPED:
+            if candidate in SCOPED and state.get("five_prefix") != "R":
                 from timeguard.retrieval.scope import scope
                 state["plan"] = scope(q["question"], spec["documents"], q.get("as_of"))
                 if not state["plan"]["companies"] or (paired and len(state["plan"]["companies"]) != 1):

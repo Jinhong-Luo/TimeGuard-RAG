@@ -94,7 +94,8 @@ def registration_pair(question, raw, normalize, allowed, read):
     return pairs[0] if len(pairs) == 1 else []
 
 
-async def enhance(question, plan, documents, state, tools, normalize, read, preview, trace, *, cover_pair=True):
+async def enhance(question, plan, documents, state, tools, normalize, read, preview, trace, *, cover_pair=True,
+                  selection_only=False):
     """保留本轮的原生选块，只有核验通过才采用候选证据或计算结果。"""
     allowed = set(tools.doc_scope or ()) & set(plan["document_ids"] or ())
     if set(tools.doc_scope or ()) - allowed:
@@ -170,6 +171,9 @@ async def enhance(question, plan, documents, state, tools, normalize, read, prev
                 if len(visible) != len(chosen) or len(received_facts(facts, visible)) != len(facts):
                     raise ValueError("原始事实块在最终预算内无法完整送达")
 
+            if selection_only:
+                trace.update(selected_count=len(visible), selected_facts=facts, path="事实筛选" if chosen else "原生选块")
+                return chosen, ""
             verified_visible, verified_sources = [], {}
             if requirements(question):
                 for chunk in visible:
