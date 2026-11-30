@@ -111,6 +111,7 @@ def read_positions(root):
                              "answer_status": row.get("answer_status") if ref.get("from_prefix") else ref["answer_status"],
                              "search": enh.get("supplement_calls", 0) + actions["draft_search"],
                              "pdf_trigger": route["pdf"] and actions["pdf_trigger"],
+                             "pdf_pages": [[p["文件"], p["物理页"]] for p in branch.get("pages", [])] if route["pdf"] else [],
                              "pages": actions["delivered_pages"] if route["pdf"] else 0, "seconds": seconds, **cost}
                     if value["search"] > int(route["selection"]) or (prefix == "R" and ("plan" in trace or enh)):
                         raise ValueError("有位置跨越项目开关或补搜预算")
@@ -182,6 +183,26 @@ def physical_cost(root):
     return result
 
 
+def compare_pdf_routes(rows):
+    groups = {}
+    for ident in sorted({i for i, _ in rows}):
+        c, d = rows[ident, "C"], rows[ident, "D"]
+        cp, dp = c.get("pdf_pages", []), d.get("pdf_pages", [])
+        if cp and dp:
+            route = "送达相同原页" if cp == dp else "送达不同原页"
+        elif cp:
+            route = "仅 C 送达原页"
+        elif dp:
+            route = "仅 D 送达原页"
+        else:
+            route = "两组均未送达原页"
+        totals = groups.setdefault(route, {"题数": 0, "救回": 0, "退步": 0})
+        totals["题数"] += 1
+        totals["救回"] += d["joint"] and not c["joint"]
+        totals["退步"] += c["joint"] and not d["joint"]
+    return groups
+
+
 def publish(root, rows, results):
     # 可公开的变化表只存题号、开关动作和判断，不包含模型输入、财报正文或参考答案。
     from timeguard.common import write_jsonl
@@ -228,6 +249,12 @@ def publish(root, rows, results):
                 flags = " | ".join("达标" if bit == "1" else "未达标" for bit in pattern)
                 report.append(f"| {flags} | {n} | {n * group['每题贡献']} |")
             report.append("")
+            report.extend(["### D 与 C 的原页定位", "",
+                           "| 回读结果 | 题数 | D 相比 C 救回 | D 相比 C 退步 |",
+                           "| --- | ---: | ---: | ---: |"])
+            for route, numbers in sorted(compare_pdf_routes(rows).items()):
+                report.append(f"| {route} | {numbers['题数']} | {numbers['救回']} | {numbers['退步']} |")
+            report.append("")
     report.extend(["## 各策略作答和裁判成本", "",
                    "按各策略单独运行时可归属的请求统计。共享前缀和复用评分在各自策略中均体现。"
                    "输入与输出仅累加已知用量，缺少回执的请求单列。耗时单位为秒，P95 采用最近秩。",
@@ -256,6 +283,11 @@ def main():
     ids = set(C["pilot"]) if args.accept_pilot else {r[2] for r in read_json(C["question_schedule"])["TimeGuard-RAG"]["答题及评分位置"]}
     if set(rows) != {(i, a) for i in ids for a in C["arms"]}:
         raise ValueError("逐题位置不完整")
+    for ident in ids:
+        for draft_arm, pdf_arm in (("A", "C"), ("B", "D")):
+            draft, pdf = rows[ident, draft_arm], rows[ident, pdf_arm]
+            if not pdf["pages"] and pdf["judge_signature"] != draft["judge_signature"]:
+                raise ValueError("未送达新页的两臂评分指纹不一致：" + ident)
     if args.accept_pilot:
         if not any(v["answer_status"] == "clarification" for v in rows.values()):
             raise ValueError("未验证公司不明时的澄清路径")
