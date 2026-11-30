@@ -34,11 +34,20 @@ def audit(root):
             raise ValueError("终答请求缺少证据边界：" + key)
         inputs[key] = text
     unidentified = Counter()
+    native = {prefix: {"成功研究前缀": 0, "到过节点的题数": Counter(), "检索事件": 0,
+                       "桥请求按节点及HTTP状态": {}} for prefix in "RAB"}
     for p in sorted(root.glob("generation/*/results.jsonl")):
         with p.open(encoding="utf8") as stream:
             for line in stream:
                 row = json.loads(line)
                 pos = row["position"]
+                counts_for_prefix = native[row["prefix"]]
+                if row["status"] == "ok":
+                    counts_for_prefix["成功研究前缀"] += 1
+                    trace = row["native_trace"]
+                    counts_for_prefix["到过节点的题数"].update({e["node"] for e in trace["events"]
+                                                       if e["kind"] == "graph_node"})
+                    counts_for_prefix["检索事件"] += len(trace["evidence_layers"]["retrievals"])
                 if row.get("started_at"):
                     intervals.append((row["id"], datetime.fromisoformat(row["started_at"]).timestamp(), row["elapsed_seconds"]))
                 else:
@@ -46,6 +55,10 @@ def audit(root):
                 for event in row["native_trace"]["events"]:
                     if event["kind"] != "bridge_request":
                         continue
+                    if row["status"] == "ok":
+                        node = event.get("node") or "图节点外"
+                        code = str(event["http_status"]) if event.get("http_status") is not None else "无HTTP状态"
+                        counts_for_prefix["桥请求按节点及HTTP状态"].setdefault(node, Counter())[code] += 1
                     rid = event.get("audit_id")
                     if rid and rid not in links:
                         unidentified["发包后尚无桥端结束记录"] += 1
@@ -71,7 +84,7 @@ def audit(root):
     values = {"已测终答证据数": len(counts), "最大证据token": max(counts.values(), default=0),
               "超过预算": excess, "原生研究同时活跃不同题峰值": peak(intervals),
               "无起始时间戳的验收前缀": no_clock, "桥已受理且未结束请求峰值": peak(requests),
-              "关联限制": dict(unidentified), "逐份证据token": counts}
+              "关联限制": dict(unidentified), "原生图执行": native, "逐份证据token": counts}
     write_json(root / "运行核验.json", values)
     if excess:
         raise ValueError("实际终答材料超过冻结预算")
