@@ -158,8 +158,16 @@ def summary(rows):
                                        (None, True, "未知到对"), (True, None, "对到未知")):
                     metrics[metric][name] = sum(rows[i, y][metric] is old and rows[i, x][metric] is new for i in ids)
         pairs[pair] = metrics
-    interaction = [sum(sign * int(rows[i, arm]["joint"]) for arm, sign in zip("DCBA", (1,-1,-1,1))) for i in ids]
-    return {"各组": arms, "配对": pairs, "交互": {"题数差": sum(interaction), "百分点区间": bootstrap(interaction)}}
+    interaction, combinations = [], {}
+    for i in ids:
+        a, b, c, d = (int(rows[i, arm]["joint"]) for arm in "ABCD")
+        change = (d - c) - (b - a)
+        interaction.append(change)
+        pattern = f"{a}{b}{c}{d}"
+        group = combinations.setdefault(pattern, {"每题贡献": change, "题号": []})
+        group["题号"].append(i)
+    return {"各组": arms, "配对": pairs, "交互": {"题数差": sum(interaction), "百分点区间": bootstrap(interaction),
+             "按四组达标组合": combinations}}
 
 
 def physical_cost(root):
@@ -208,6 +216,18 @@ def publish(root, rows, results):
                           f"{j['百分点区间']} | {a['错到对']} | {a['对到错']} |")
         delta = section["交互"]
         report.extend(["", f"交互 (D−C)−(B−A) 为 {delta['题数差']} 题，配对区间为 {delta['百分点区间']} 个百分点。", ""])
+        if name == "全部":
+            patterns = delta["按四组达标组合"]
+            overlap = len(patterns.get("0111", {}).get("题号", []))
+            joint_only = len(patterns.get("0001", {}).get("题号", []))
+            report.extend([f"A 未达标的题中，有 {overlap} 题在 B、C、D 均达标，两个单开策略都救回了同一题。"
+                           f"另有 {joint_only} 题仅 D 达标。其余组合也逐题计入交互差。", "",
+                           "| A | B | C | D | 题数 | 交互贡献（题） |", "| --- | --- | --- | --- | ---: | ---: |"])
+            for pattern, group in sorted(patterns.items()):
+                n = len(group["题号"])
+                flags = " | ".join("达标" if bit == "1" else "未达标" for bit in pattern)
+                report.append(f"| {flags} | {n} | {n * group['每题贡献']} |")
+            report.append("")
     report.extend(["## 各策略作答和裁判成本", "",
                    "按各策略单独运行时可归属的请求统计。共享前缀和复用评分在各自策略中均体现。"
                    "输入与输出仅累加已知用量，缺少回执的请求单列。耗时单位为秒，P95 采用最近秩。",
