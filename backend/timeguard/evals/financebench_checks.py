@@ -15,21 +15,51 @@ from timeguard.retrieval.scope import rank, scope
 
 
 TESTS = {
-    "F07": ("test_live_finance.LiveFinanceTest.test_f07_sufficient_originals_stop_before_selection_and_search",),
-    "F08": ("test_live_finance.LiveFinanceTest.test_f08_existing_sources_are_read_and_used",),
-    "F09": ("test_live_finance.LiveFinanceTest.test_f09_supplement_is_once_and_same_scope",),
-    "F10": ("test_live_finance.LiveFinanceTest.test_f10_supplement_failure_falls_back",),
-    "F11": ("test_live_finance.LiveFinanceTest.test_f11_trimmed_evidence_falls_back_before_final_answer",
-            "test_final_snapshot.SnapshotTest.test_native_numbers_follow_received_blocks"),
-    "F13": ("test_r1.AppTests.test_calculation_guards", "test_formula_guard", "test_fact_selection"),
-    "F14": ("test_finance_route.RoutingTest.test_no_guess_on_ambiguous_currency",
-            "test_agentic_candidate.FinancialTests.test_bad_json_and_retry"),
-    "F15": ("test_r1.AppTests.test_real_graph_http_replay_restart", "test_history_read"),
-    "F16": ("test_r1.AppTests.test_real_graph_http_replay_restart",),
-    "F17": ("test_r1.AppTests.test_capacity_timeout_and_recovery", "test_r1.AppTests.test_circuit_probe"),
-    "F19": ("test_financebench_paired", "test_four_feedback.FeedbackTest.test_recovery_only_reuses_identical_model_request"),
-    "F20": ("test_native_baseline", "test_judge.JudgeTests.test_only_actual_citations_enter_judge",
-            "test_openai_transport"),
+    "F07": (
+        "tests.research.test_live_finance.LiveFinanceTest.test_f07_sufficient_originals_stop_before_selection_and_search",
+    ),
+    "F08": (
+        "tests.research.test_live_finance.LiveFinanceTest.test_f08_existing_sources_are_read_and_used",
+    ),
+    "F09": (
+        "tests.research.test_live_finance.LiveFinanceTest.test_f09_supplement_is_once_and_same_scope",
+    ),
+    "F10": (
+        "tests.research.test_live_finance.LiveFinanceTest.test_f10_supplement_failure_falls_back",
+    ),
+    "F11": (
+        "tests.research.test_live_finance.LiveFinanceTest.test_f11_trimmed_evidence_falls_back_before_final_answer",
+        "tests.evidence.test_final_snapshot.SnapshotTest.test_native_numbers_follow_received_blocks",
+    ),
+    "F13": (
+        "tests.server.test_r1.AppTests.test_calculation_guards",
+        "tests.evidence.test_formula_guard",
+        "tests.evidence.test_fact_selection",
+    ),
+    "F14": (
+        "tests.research.test_finance_route.RoutingTest.test_no_guess_on_ambiguous_currency",
+        "tests.research.test_agentic_candidate.FinancialTests.test_bad_json_and_retry",
+    ),
+    "F15": (
+        "tests.server.test_r1.AppTests.test_real_graph_http_replay_restart",
+        "tests.retrieval.test_history_read",
+    ),
+    "F16": (
+        "tests.server.test_r1.AppTests.test_real_graph_http_replay_restart",
+    ),
+    "F17": (
+        "tests.server.test_r1.AppTests.test_capacity_timeout_and_recovery",
+        "tests.server.test_r1.AppTests.test_circuit_probe",
+    ),
+    "F19": (
+        "tests.evals.test_financebench_paired",
+        "tests.evals.trials.test_four_feedback.FeedbackTest.test_recovery_only_reuses_identical_model_request",
+    ),
+    "F20": (
+        "tests.evals.baselines.test_native_baseline",
+        "tests.evals.test_judge.JudgeTests.test_only_actual_citations_enter_judge",
+        "tests.llm.test_openai_transport",
+    ),
 }
 
 
@@ -98,7 +128,8 @@ def unknown_scope(docs):
 
 
 def calculation(parent):
-    from timeguard.research.financial_agent import Operand, calculate_financial_metric, evidence_lines, verify_operand
+    from timeguard.evidence.operands import Operand, calculate_financial_metric, verify_operand
+    from timeguard.evidence.table_rows import evidence_lines
 
     source = next(c for c in read_jsonl(parent) if c["id"] == "ddf0478121f5a2df")
     source = {**source, "document_id": source.get("document_id") or source.get("doc_id")}
@@ -142,8 +173,6 @@ def main():
     p.add_argument("--trace", required=True, type=Path)
     p.add_argument("--output", required=True, type=Path)
     args = p.parse_args()
-    import sys
-    sys.path.insert(0, str(Path("tests").resolve()))
     state = read_json("data/ingestion.json")
     docs = catalog(read_jsonl("data/financebench/documents.jsonl"), state)
     checks = {

@@ -2,7 +2,6 @@
 
 import copy
 import json
-from pathlib import Path
 import unittest
 
 from timeguard.evals import judge
@@ -118,7 +117,7 @@ class ModelSelectionTests(unittest.TestCase):
                               "concurrency": 2, "request_timeout_seconds": 360,
                               "generation_manifest_sha256": sources["manifest"], "generation_results_sha256": sources["results"],
                               "gold_sha256": digest("固定金标"), "prompt_sha256": digest(judge.INSTRUCTIONS),
-                              "code_sha256": digest(Path(judge.__file__).read_bytes()), "schema": judge.SCHEMA}
+                              "code_sha256": judge.code_sha256(), "schema": judge.SCHEMA}
             signature = digest(judge_identity)
             reviews = [{"id": ident, "judge_type": "model", "judge_status": "ok", "judge_run_signature": signature,
                         "judge_model": judge.MODEL, "judge_effort": judge.EFFORT, "answer_correct": True,

@@ -34,7 +34,7 @@ def needs_review(question,chunks):
 
 def simple_lookup(question, chunks, allowed, read):
     from timeguard.evidence.formula_guard import candidates
-    from timeguard.research.financial_agent import amount
+    from timeguard.evidence.operands import amount
     metric=simple_metric(question)
     if not metric:
         return None

@@ -3,8 +3,9 @@ import json
 import re
 
 from timeguard.common import digest
-from timeguard.research.financial_agent import (Selection, build_graph, Operand, present_evidence,
-                              verify_operand)
+from timeguard.evidence.operands import Operand, verify_operand
+from timeguard.evidence.table_rows import present_evidence
+from timeguard.research.financial_agent import Selection, build_graph
 from timeguard.retrieval.scope import scope
 
 

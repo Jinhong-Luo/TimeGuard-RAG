@@ -5,7 +5,8 @@ from collections import defaultdict
 from urllib.parse import quote
 
 from timeguard.common import digest
-from timeguard.research.financial_agent import amount, evidence_lines
+from timeguard.evidence.operands import amount
+from timeguard.evidence.table_rows import evidence_lines
 from timeguard.evidence.formula_guard import ROWS, candidates, requirements, row_without_acronym
 from timeguard.retrieval.scope import quarters, scope
 

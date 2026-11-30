@@ -6,11 +6,6 @@
 !backend/timeguard/**/*.py
 !backend/timeguard/*.py
 !timeguard/
-!backend/
-!backend/timeguard/
-!backend/timeguard/**/
-!backend/timeguard/**/*.py
-!backend/timeguard/*.py
 !timeguard/*.py
 !configs/
 !configs/r0-low.json

@@ -4,7 +4,8 @@ from collections import Counter
 from pathlib import Path
 
 from timeguard.common import digest, read_jsonl, write_json, write_jsonl
-from timeguard.evals.judge import citation_context, unique_rows
+from timeguard.evals.judge import unique_rows
+from timeguard.evidence.citations import citation_context
 
 
 def sampled(rows, reviews, size):

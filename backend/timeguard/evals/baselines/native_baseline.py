@@ -286,9 +286,9 @@ def worker_sources(candidate, official=False):
     if candidate == "route":
         files.extend(["research/finance_route.py", "evidence/evidence_review.py", "llm/bridge.py"])
     if candidate in ("adaptive", "finance"):
-        files.append("research/agentic_finance.py")
+        files.extend(["research/agentic_finance.py", "research/financial_agent.py"])
     if candidate in ("adaptive", "finance", "route", "pair_a1"):
-        files.append("research/financial_agent.py")
+        files.extend(["evidence/operands.py", "evidence/table_rows.py"])
     if candidate in ("route", "pair_a1"):
         files.append("evidence/formula_guard.py")
     if candidate == "pair_a1":

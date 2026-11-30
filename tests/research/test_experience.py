@@ -8,7 +8,7 @@ from timeguard.research.experience import freeze, run, validate_library
 
 class ExperienceTests(unittest.TestCase):
     def setUp(self):
-        path = Path(__file__).resolve().parents[1] / "configs/research-experience-zh.json"
+        path = Path(__file__).resolve().parents[2] / "configs/research-experience-zh.json"
         self.library = json.loads(path.read_text(encoding="utf8"))
         self.sources = {"A": {"标题": "目录", "正文": "不应送达"}, "B": {"标题": "登记清单", "正文": "实际片段"}}
 

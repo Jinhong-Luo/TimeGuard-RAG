@@ -5,7 +5,8 @@ from pathlib import Path
 from statistics import mean, median
 
 from timeguard.common import digest, read_json, read_jsonl, write_json
-from timeguard.evals.judge import citation_context, unique_rows
+from timeguard.evals.judge import unique_rows
+from timeguard.evidence.citations import citation_context
 from timeguard.retrieval.scope import YEAR
 from timeguard.retrieval.catalog import doc_name
 

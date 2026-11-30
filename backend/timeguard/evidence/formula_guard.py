@@ -2,7 +2,8 @@
 from decimal import Decimal
 import re
 
-from timeguard.research.financial_agent import Operand, amount, calculate_financial_metric, evidence_lines, verify_operand
+from timeguard.evidence.operands import Operand, amount, calculate_financial_metric, verify_operand
+from timeguard.evidence.table_rows import evidence_lines
 
 ROWS = {
     "收入":r"^(?:total )?(?:net )?(?:revenues?|sales)$",

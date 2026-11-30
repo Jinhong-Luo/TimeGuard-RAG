@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from timeguard.common import digest, read_json, read_jsonl, write_json
-from timeguard.evals.judge import citation_context
+from timeguard.evidence.citations import citation_context
 from timeguard.evals.baselines.r1_dev import worker
 from timeguard.retrieval.catalog import catalog
 from timeguard.retrieval.scope import scope

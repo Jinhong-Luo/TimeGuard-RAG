@@ -3,7 +3,7 @@ import re
 from collections import defaultdict
 
 from timeguard.common import digest
-from timeguard.research.financial_agent import evidence_lines
+from timeguard.evidence.table_rows import evidence_lines
 from timeguard.evidence.formula_guard import check as check_formula
 from timeguard.evidence.candidates import identity, pick
 from timeguard.llm.bridge import chat

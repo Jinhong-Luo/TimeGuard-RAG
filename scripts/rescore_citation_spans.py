@@ -4,7 +4,7 @@ from collections import defaultdict
 import json
 from pathlib import Path
 
-from timeguard.evals.judge import citation_context
+from timeguard.evidence.citations import citation_context
 from timeguard.evidence.citation_spans import recover, visible_sections
 
 

@@ -3,7 +3,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 from timeguard.common import read_jsonl,write_json
-from timeguard.evals.judge import CITATION_MARKER,visible_answer
+from timeguard.evidence.citations import CITATION_MARKER, visible_answer
 
 
 def audit(rows):

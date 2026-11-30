@@ -1,10 +1,7 @@
-"""构建「逐题回放」页面:单文件,离线可用。
+"""从同一批 FinanceBench 记录构建财报问答和逐题回放两个离线页面。
 
-用法:python build.py
-输入:同目录的 data.json(由 export_trace.py 从服务器导出),以及项目里的 data/financebench/gold.jsonl。
-输出:上一级目录的 TimeGuard-RAG-逐题回放.html(单文件,双击即可打开);dist/ 是分文件的开发版。
-
-页面只读这两个文件,不连服务器、不联网。
+构建器读取同目录的 data.json 和项目中的 data/financebench/gold.jsonl。
+可直接打开的页面生成在 web/，分文件的开发版生成在 web/trace/dist/。
 """
 import datetime
 import hashlib
@@ -16,8 +13,10 @@ import re
 import sys
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+HERE = Path(__file__).resolve().parent
+WEB = HERE.parent
+ASK = WEB / "ask"
+ROOT = WEB.parent
 GOLD = os.environ.get("FINANCEBENCH_GOLD") or os.path.join(ROOT, "data", "financebench", "gold.jsonl")
 OUT_SINGLE = os.path.join(HERE, "..", "TimeGuard-RAG-逐题回放.html")
 DIST = os.path.join(HERE, "dist")
@@ -59,7 +58,7 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tpl = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
-    shared = Path(HERE, "markdown.js").read_text(encoding="utf-8") + "\n"
+    shared = (WEB / "shared" / "markdown.js").read_text(encoding="utf-8") + "\n"
     app = shared + Path(HERE, "app.js").read_text(encoding="utf-8")
     for marker in ("<!--STYLE-->", "<!--DATA-->", "<!--APP-->"):
         if tpl.count(marker) != 1:
@@ -104,9 +103,9 @@ def main():
         public.append(dict(id=ident, q=q["q"], company=data["dataset"][ident]["company"],
                            answer=arm["answer"], sources=sources))
     ask_json = json.dumps(public, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    ask = (Path(HERE, "ask.html").read_text(encoding="utf-8")
-           .replace("<!--STYLE-->", "<style>" + Path(HERE, "ask.css").read_text(encoding="utf-8") + "</style>")
-           .replace("<!--APP-->", "<script>" + shared + Path(HERE, "ask.js").read_text(encoding="utf-8") + "</script>")
+    ask = ((ASK / "index.html").read_text(encoding="utf-8")
+           .replace("<!--STYLE-->", "<style>" + (ASK / "style.css").read_text(encoding="utf-8") + "</style>")
+           .replace("<!--APP-->", "<script>" + shared + (ASK / "app.js").read_text(encoding="utf-8") + "</script>")
            .replace("<!--DATA-->", '<script id="ask-data" type="application/json">' + ask_json + "</script>"))
     Path(HERE, "..", "TimeGuard-RAG-财报问答.html").write_text(ask, encoding="utf-8")
     Path(DIST, "ask.html").write_text(ask.replace('href="TimeGuard-RAG-逐题回放.html"', 'href="index.html"'), encoding="utf-8")

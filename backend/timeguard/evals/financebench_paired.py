@@ -85,7 +85,8 @@ def worker_spec(args):
     return spec, {"freeze": freeze, "transport": transport, "worker_sha256": digest(spec),
                   "setup_sha256": digest(setup), "evidence_budget": 8000,
                   "judge": {"model": judge.MODEL, "effort": judge.EFFORT, "concurrency": args.concurrency,
-                            "timeout_seconds": 360, "schema_sha256": digest(judge.SCHEMA),
+                            "timeout_seconds": 360, "code_sha256": judge.code_sha256(),
+                            "schema_sha256": digest(judge.SCHEMA),
                             "instructions_sha256": digest(judge.INSTRUCTIONS),
                             "gold_sha256": digest(GOLD_PATH.read_bytes())}}
 

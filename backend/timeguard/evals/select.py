@@ -30,7 +30,7 @@ def validate_model_reviews(record, ids):
             or type(identity["request_timeout_seconds"]) not in (int, float)
             or not math.isfinite(identity["request_timeout_seconds"]) or identity["request_timeout_seconds"] <= 0
             or identity["prompt_sha256"] != digest(judge.INSTRUCTIONS)
-            or identity["code_sha256"] != digest(Path(judge.__file__).read_bytes())):
+            or identity["code_sha256"] != judge.code_sha256()):
         raise ValueError("缺少有效的当前固定模型裁判清单，或模型、强度、提示、代码与评分口径不符")
     if any(not isinstance(identity[key], str) or len(identity[key]) != 64
            or any(char not in "0123456789abcdef" for char in identity[key])

@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 from timeguard.common import read_json,read_jsonl,write_json
-from timeguard.research.financial_agent import Operand,evidence_lines,verify_operand
+from timeguard.evidence.operands import Operand, verify_operand
+from timeguard.evidence.table_rows import evidence_lines
 
 
 def check(fact,chunks):

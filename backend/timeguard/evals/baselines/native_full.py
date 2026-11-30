@@ -113,7 +113,7 @@ def judge(root,source,out):
         "transport":module.TRANSPORT,"expected_ids":ids,"concurrency":2,"request_timeout_seconds":360.0,
         "generation_manifest_sha256":digest((out/"manifest.json").read_bytes()),"generation_results_sha256":digest((out/"results.jsonl").read_bytes()),
         "gold_sha256":digest(gold_path.read_bytes()),"prompt_sha256":digest(module.INSTRUCTIONS),
-        "code_sha256":digest(Path(module.__file__).read_bytes()),"schema":module.SCHEMA}
+        "code_sha256":module.code_sha256(),"schema":module.SCHEMA}
     ignored={"expected_ids","generation_manifest_sha256","generation_results_sha256"}
     if ({k:v for k,v in identity.items() if k not in ignored}!={k:v for k,v in origin["identity"].items() if k not in ignored}
             or origin["identity"]["generation_manifest_sha256"]!=proof["manifest_sha256"]
