@@ -35,7 +35,8 @@ def audit(root):
         inputs[key] = text
     unidentified = Counter()
     original_errors = {}
-    native = {prefix: {"成功研究前缀": 0, "到过节点的题数": Counter(), "检索事件": 0,
+    native = {prefix: {"成功研究前缀": 0, "到过节点的题数": Counter(), "调用过工具的题数": Counter(),
+                       "进入第二轮或以后研究的题数": 0, "检索事件": 0,
                        "桥请求按节点及HTTP状态": {}} for prefix in "RAB"}
     for p in sorted(root.glob("generation/*/results.jsonl")):
         with p.open(encoding="utf8") as stream:
@@ -57,6 +58,11 @@ def audit(root):
                     trace = row["native_trace"]
                     counts_for_prefix["到过节点的题数"].update({e["node"] for e in trace["events"]
                                                        if e["kind"] == "graph_node"})
+                    counts_for_prefix["调用过工具的题数"].update({e["name"] for e in trace["events"]
+                                                       if e["kind"] == "agent_tool"})
+                    counts_for_prefix["进入第二轮或以后研究的题数"] += any(
+                        e["kind"] == "graph_node" and e["node"] == "rag_agent" and (e.get("round") or 0) >= 1
+                        for e in trace["events"])
                     counts_for_prefix["检索事件"] += len(trace["evidence_layers"]["retrievals"])
                 if row.get("retained_graph_error"):
                     pass
@@ -94,13 +100,27 @@ def audit(root):
                             input=json.dumps(inputs), capture_output=True, text=True, check=True)
     counts = json.loads(result.stdout)
     audit_rows = read_jsonl(root / "bridge-audit.jsonl")
+    identity = read_json(root / "pilot-accepted.json")["identity"]
+    frozen = {"生成代码": identity["code"], "上游代码": identity["setup"]["upstream"],
+              "CLI": identity["setup"]["cli"], "配置": identity["config"], "提示词": identity["prompts"],
+              "索引": identity["setup"]["index"], "输入文件": identity["files"],
+              "上游文件": identity["setup"]["upstream_files"]}
+    models = Counter()
+    for record in audit_rows:
+        if record["success"]:
+            effort = record["requested_effort"]
+            if ((record["actual_model"], record["reasoning_effort"]) != (CONFIG["model"], effort)
+                    or effort not in (CONFIG["generation_effort"], CONFIG["judge_effort"])):
+                raise ValueError("桥端成功回包的实际模型或强度不符合冻结配置")
+            models[f'{record["actual_model"]} / {effort}'] += 1
     requests = [(r["request_id"], datetime.fromisoformat(r["timestamp_utc"]).timestamp(),
                  r["elapsed_seconds"]) for r in audit_rows]
     excess = {k: v for k, v in counts.items() if v > CONFIG["evidence_tokens"]}
     values = {"已测终答证据数": len(counts), "最大证据token": max(counts.values(), default=0),
               "超过预算": excess, "原生研究同时活跃不同题峰值": peak(intervals),
               "无起始时间戳的验收前缀": no_clock, "桥已受理且未结束请求峰值": peak(requests),
-              "关联限制": dict(unidentified), "原生图执行": native, "逐份证据token": counts}
+              "关联限制": dict(unidentified), "原生图执行": native, "冻结指纹": frozen,
+              "实际成功回包": dict(models), "逐份证据token": counts}
     write_json(root / "运行核验.json", values)
     if excess:
         raise ValueError("实际终答材料超过冻结预算")
