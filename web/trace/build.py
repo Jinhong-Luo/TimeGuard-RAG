@@ -71,6 +71,7 @@ def main():
         f.write(single)
 
     os.makedirs(DIST, exist_ok=True)
+    Path(DIST, "benchmark.html").write_bytes(Path(HERE, "..", "benchmark.html").read_bytes())
     dev = (tpl.replace("TimeGuard-RAG-财报问答.html", "ask.html").replace("<!--STYLE-->", '<link rel="stylesheet" href="style.css">')
               .replace("<!--DATA-->", '<script src="data.js"></script>')
               .replace("<!--APP-->", '<script src="app.js"></script>'))
