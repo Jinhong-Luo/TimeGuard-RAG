@@ -5,9 +5,11 @@
   const byId = new Map(questions.map(q => [q.id, q]));
   const get = id => document.getElementById(id);
   const replayPath = get("replay").getAttribute("href");
+  if (questions[0]?.latest) get("batch").textContent = "6.2 完整版 · 离线实录";
   const examples = {
     financebench_id_01079: "AMCOR 三个财年有哪些重大收购？",
     financebench_id_02024: "Verizon 预计 2024 年支付多少退休福利？",
+    financebench_id_05915: "CVS 的固定资产周转率如何复算？",
     financebench_id_00540: "AES 2022 财年存货周转了多少次？"
   };
   const aliases = {沃尔玛:"walmart",百事:"pepsico",亚马逊:"amazon",波音:"boeing",营收:"revenue",营业利润率:"operating",养老金:"pension",现金流:"cash",存货:"inventory"};
@@ -65,6 +67,14 @@
     get("conversation").hidden = !current;
     get("replay").href = replayPath + (current ? "#q=" + current.id : "");
     if (current) {
+      const g = current.latest;
+      get("assessment").hidden = !g;
+      if (g) {
+        const verdict = v => v === true ? "是" : v === false ? "否" : "未知";
+        const pages = g.pdf_pages.map(([doc,page]) => doc + " 第 " + page + " 页");
+        get("assessment").textContent = "独立模型盲评 · 答对：" + verdict(g.answer_correct) + " · 引用支持：" + verdict(g.citation_support) +
+          "。原页回读：" + (pages.length ? pages.join("、") : g.pdf_trigger ? "已触发，未送达" : "未触发") + "。";
+      }
       const index = recent.indexOf(current.id);
       if (index >= 0) recent.splice(index, 1);
       recent.unshift(current.id); recent.splice(8);

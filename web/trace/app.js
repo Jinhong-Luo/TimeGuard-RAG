@@ -471,6 +471,19 @@
       link("看回答与引用编号", "answer"), " ", link("看评分依据", "judge"));
   }
 
+  function fiveGroupCard(groups) {
+    function verdict(value) { return value === true ? "是" : value === false ? "否" : "未知"; }
+    var names = {R:"上游原版", A:"项目基础版", B:"只开筛选", C:"只开 PDF", D:"完整版"};
+    return h("section", {class:"card"}, h("h2", null, "6.2 本题五组回放"),
+      h("div", {class:"tw"}, h("table", {class:"ov"},
+        h("thead", null, h("tr", null, ["组别","答对","引用支持","追加补搜","PDF 回读"].map(function(t){return h("th",null,t);}))),
+        h("tbody", null, Object.keys(names).map(function(key){
+          var g = groups[key];
+          var delivery = g.pdf_pages.length ? g.pdf_pages.map(function(p){return p[0]+" · 第 "+p[1]+" 页";}).join("；") : g.pdf_trigger ? "已触发，未送达" : (key==="C"||key==="D" ? "未触发" : "关闭");
+          return h("tr", null, [key+" · "+names[key],verdict(g.answer_correct),verdict(g.citation_support),String(g.search),delivery].map(function(t){return h("td",null,t);}));
+        })))), h("p",{class:"muted"},"独立模型盲评。下方六步详录来自历史双组批次。"));
+  }
+
   function renderDetail() {
     var q = QS[state.qid], d = DS[state.qid] || {}, a0 = q.arms[A0], a1 = q.arms[A1];
     var pos = state.visible.indexOf(state.qid), root = document.getElementById("detail-body");
@@ -491,6 +504,7 @@
     }
     root.replaceChildren(
       questionCard(q, d),
+      ...(q.five62 ? [fiveGroupCard(q.five62),h("h2",null,"历史批次 · 双组链路回放")] : []),
       h("div", {class: "result-strip"}, result(a0, "原版"), result(a1, "增强版")),
       jumps,
       step(1, "scope", "确定范围", "程序先从题干里认出公司、财年或季度、截止日期,只允许在这个范围的财报里找。", scopeBody(a0, a1)),

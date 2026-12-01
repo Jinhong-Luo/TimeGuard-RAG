@@ -55,6 +55,15 @@ def load():
 
 def main():
     data = load()
+    source = Path(os.environ.get("TIMEGUARD_FIVE62_DISPLAY", Path(HERE, "five62-display.json")))
+    latest = json.loads(source.read_text(encoding="utf-8-sig")) if source.exists() else {}
+    if latest:
+        if set(latest) != set(data["questions"]):
+            raise ValueError("6.2 展示数据和历史题号不一致")
+        for ident, entry in latest.items():
+            if set(entry["arms"]) != set("RABCD"):
+                raise ValueError("本题五组不全：" + ident)
+            data["questions"][ident]["five62"] = entry["arms"]
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     tpl = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
     css = open(os.path.join(HERE, "style.css"), encoding="utf-8").read()
@@ -87,6 +96,11 @@ def main():
     # 用户页面仅嵌入增强版回答及其实际引用编号，不嵌入参考答案或评测轨迹。
     public = []
     for ident, q in data["questions"].items():
+        if ident in latest:
+            entry = latest[ident]
+            public.append(dict(id=ident, q=q["q"], company=data["dataset"][ident]["company"],
+                               answer=entry["answer"], sources=entry["sources"], latest=entry["arms"]["D"]))
+            continue
         arm = q["arms"]["A1"]
         numbers = {int(n) for n in re.findall(r"\[(?:ID:)?([0-9]+)\]", arm["answer"] or "")}
         sources = {}

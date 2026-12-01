@@ -133,8 +133,14 @@ const setVal = (id, v, evt) => { byId[id].value = v; (byId[id].listeners[evt] ||
 try {
   const askPage = fs.readFileSync(path.join(__dirname, "dist", "ask.html"), "utf8");
   const askData = JSON.parse(askPage.match(/<script id="ask-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
-  ok("用户页只展示本题的增强版历史回答和实际引用", askData.length === IDS.length && new Set(askData.map(q => q.id)).size === IDS.length &&
+  ok("用户页的回答、引用与所选批次对应", askData.length === IDS.length && new Set(askData.map(q => q.id)).size === IDS.length &&
     askData.every(q => {
+      if (q.latest) {
+        return JSON.stringify(q.latest) === JSON.stringify(D.questions[q.id].five62.D) &&
+          q.q === D.questions[q.id].q && typeof q.answer === "string" &&
+          !("dataset" in q || "reference_answer" in q) &&
+          Object.values(q.sources).every(s => Array.isArray(s.pages) && typeof s.text === "string");
+      }
       const a = D.questions[q.id].arms.A1;
       const nums = new Set([...a.answer.matchAll(/\[(?:ID:)?([0-9]+)\]/g)].map(m => Number(m[1])));
       const cited = a.blocks.filter(b => nums.has(b.n));
