@@ -7,7 +7,7 @@
   var QS = DATA.questions, CH = DATA.chunks, DS = DATA.dataset, META = DATA.meta;
   var A0 = "A0", A1 = "A1";
   var ARM_NAME = { A0: "原版", A1: "增强版" };
-  var ARM_SUB = { A0: "RAGFlow 原生流程,按原生规则选证据", A1: "同一套原生流程 + 你做的增强步骤" };
+  var ARM_SUB = { A0: "RAGFlow 原生流程,按原生规则选证据", A1: "同一套原生流程 + TimeGuard 证据筛选、补搜与核验链路" };
   var SPLIT = { tune: "调优组", dev: "开发组", test: "保留组" };
   var TYPE = { "domain-relevant": "常规分析题", "novel-generated": "分析师新编题", "metrics-generated": "财务指标生成题" };
   var DECIDE = ["复查已检索原文", "补搜后按事实筛选"];
@@ -94,6 +94,12 @@
     var f = state.filter, t = f.text.trim().toLowerCase();
     state.visible = IDS.filter(function (id) {
       var q = QS[id], d = DS[id] || {};
+      if (f.five62) {
+        const groups=q.five62, pass=k=>groups[k].answer_correct===true && groups[k].citation_support===true;
+        if (!({db_rescue:pass("D")&&!pass("B"),dr_rescue:pass("D")&&!pass("R"),
+          d_only:pass("D")&&!["A","B","C"].some(pass),dc_rescue:pass("D")&&!pass("C"),
+          dc_regress:pass("C")&&!pass("D"),pdf_trigger:groups.D.pdf_trigger,spot:DATA.spotlights[id]})[f.five62]) return false;
+      }
       if (f.split && q.split !== f.split) return false;
       if (f.type && d.type !== f.type) return false;
       if (f.company && d.company !== f.company) return false;
@@ -106,7 +112,7 @@
     var q = QS[id], d = DS[id] || {};
     var row = h("button", { type: "button", class: "qrow" + (id === state.qid ? " sel" : ""), "aria-pressed": id === state.qid ? "true" : "false",
       onclick: function () { select(id, true); } },
-      h("div", { class: "qrow-top" }, h("span", { class: "qid" }, "#" + shortId(id)), d.company),
+      h("div", { class: "qrow-top" }, h("span", { class: "qid" }, "#" + shortId(id)), d.company, q.five62 ? " · D "+mark(joint({judge:q.five62.D}))+(q.five62.D.pdf_trigger?" · PDF":"") : ""),
       h("div", { class: "qrow-q" }, q.q || ""));
     row.dataset.id = id;
     return row;
@@ -332,6 +338,8 @@
     var box = h("div", { class: "blocks" },
       h("p", { class: "blk-sum" }, h("b", null, "候选池 " + arm.pool.length + " 块"), " → ", h("b", null, "选中 " + bl.length + " 块"), " → ",
         h("b", null, "完整送达 " + delivered(arm) + " 块"), h("span", { class: "muted" }, "(篇幅上限 " + num(META.budget) + " token)")));
+    const mapping=(arm.judge || {}).mapping || {}, markers=mapping.marker_indexes || [];
+    box.append(h("p",null,"回答引用 "+markers.length+" 个编号 → 对回原文 "+markers.filter(n=>!isUnmapped(mapping,n)).length+" 个"));
     var chosen = {};
     bl.forEach(function (b) {
       chosen[b.id] = true;
@@ -480,7 +488,7 @@
         h("tbody", null, Object.keys(names).map(function(key){
           var g = groups[key];
           var delivery = g.pdf_pages.length ? g.pdf_pages.map(function(p){return p[0]+" · 第 "+p[1]+" 页";}).join("；") : g.pdf_trigger ? "已触发，未送达" : (key==="C"||key==="D" ? "未触发" : "关闭");
-          return h("tr", null, [key+" · "+names[key],verdict(g.answer_correct),verdict(g.citation_support),String(g.search),delivery].map(function(t){return h("td",null,t);}));
+          return h("tr", {class:key==="D"?"full-arm":""}, h("td",null,key+" · "+names[key]),h("td",null,chip("答案",g.answer_correct)),h("td",null,chip("引用",g.citation_support)),h("td",null,String(g.search)),h("td",null,delivery));
         })))), h("p",{class:"muted"},"独立模型盲评。下方六步详录来自历史双组批次。"));
   }
 
@@ -504,12 +512,12 @@
     }
     root.replaceChildren(
       questionCard(q, d),
-      ...(q.five62 ? [fiveGroupCard(q.five62),h("h2",null,"历史批次 · 双组链路回放")] : []),
+      ...(q.five62 ? [fiveGroupCard(q.five62),h("p",null,(DATA.spotlights[state.qid] || {}).note || ""),h("h2",null,"2026-11-25 历史双组轨迹 · 评分独立于 6.2 五组冻结结果")] : []),
       h("div", {class: "result-strip"}, result(a0, "原版"), result(a1, "增强版")),
       jumps,
       step(1, "scope", "确定范围", "程序先从题干里认出公司、财年或季度、截止日期,只允许在这个范围的财报里找。", scopeBody(a0, a1)),
       step(2, "search", "检索与研究", "模型自己写检索词、看返回的片段、决定下一步搜什么。材料不够时,RAGFlow 原生流程会把缺口改写成新检索词,再搜一轮。", armsBox(timelineBox(a0, A0), timelineBox(a1, A1))),
-      step(3, "enh", "增强步骤", "你加的部分,只有增强版有。原生选完证据后先检查还缺什么事实;缺了就回到已搜过的原文里按事实重新筛,还不够再在同一范围补搜一次;核验不通过就回退到原生选块。", armsBox(enhanceBox(a0, A0), enhanceBox(a1, A1))),
+      step(3, "enh", "增强步骤", "TimeGuard 增强链路。原生选完证据后先检查还缺什么事实;缺了就回到已搜过的原文里按事实重新筛,还不够再在同一范围补搜一次;核验不通过就回退到原生选块。", armsBox(enhanceBox(a0, A0), enhanceBox(a1, A1))),
       step(4, "blocks", "送给模型的证据", "最终交给作答模型的材料。回答里的 [ID:n] 指的就是第 n 块。", armsBox(blocksBox(a0, A0), blocksBox(a1, A1))),
       step(5, "answer", "回答", "模型的原样输出。点编号可以跳到它引用的那一块证据;黄色编号表示裁判没能把它对回原文。", armsBox(answerBox(a0, A0), answerBox(a1, A1))),
       step(6, "judge", "评分", "独立裁判只看这一份回答、它实际引用到的原文、参考答案和标注证据。参考答案到这一步才出现。", armsBox(judgeBox(a0), judgeBox(a1))),
@@ -582,7 +590,7 @@
       document.getElementById("detail-body").replaceChildren();
       document.getElementById("prev").disabled = document.getElementById("next").disabled = true;
     }
-    ["f-split", "f-type", "f-company", "f-cmp"].forEach(function (id) {
+    ["f-split", "f-type", "f-company", "f-cmp", "f-five62"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", function (e) { state.filter[id.slice(2)] = e.target.value; refresh(); });
     });
     document.getElementById("f-text").addEventListener("input", function (e) { state.filter.text = e.target.value; refresh(); });

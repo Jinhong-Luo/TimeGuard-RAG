@@ -103,7 +103,7 @@ const dataJs = fs.readFileSync(path.join(__dirname, "dist", "data.js"), "utf8");
 const byId = {};
 const el = id => byId[id] || (byId[id] = Object.assign(new Node("div"), { id }));
 const html = new Node("html");
-["picker", "picker-toggle", "picker-count", "f-text", "f-split", "f-type", "f-company", "f-cmp", "list", "list-count", "detail", "detail-body", "pos", "user-view", "prev", "next"].forEach(id => html.appendChild(el(id)));
+["picker", "picker-toggle", "picker-count", "f-text", "f-split", "f-type", "f-company", "f-cmp", "f-five62", "list", "list-count", "detail", "detail-body", "pos", "user-view", "prev", "next"].forEach(id => html.appendChild(el(id)));
 const traceData = new Node("script"); traceData.id = "trace-data";
 const win = { innerWidth: 1600, addEventListener() {}, scrollTo() {}, pageYOffset: 0 };
 const sandbox = {
@@ -282,6 +282,24 @@ try {
   ok("统计:增强回退 " + stats.fell + " 题、补搜 " + stats.sup + " 题、采用事实筛选 " + stats.factSelect + " 题、澄清 " + stats.clarify + " 题、评分失败 " + stats.judgeFailed + " 题", stats.fell === 15 && stats.sup === 34 && stats.factSelect === 45 && stats.clarify === 3 && stats.judgeFailed === 10);
   ok("统计:证据块共 " + stats.blocks + " 块,完整送达 " + stats.delivered + ",未完整送达 " + stats.notDelivered + ",送达但与原文对不上 " + stats.edited, stats.blocks === stats.delivered + stats.notDelivered);
   ok("统计:计算核验启用 " + stats.calcActive + " 题,操作数核验通过 " + stats.calcVerified + " 个", stats.calcActive === 12 && stats.calcVerified === 0);
+  for (const [key,count] of Object.entries({db_rescue:46,d_only:11,dc_rescue:21,dc_regress:11,pdf_trigger:97})) {
+    setVal("f-five62",key,"change"); ok("五组筛选 "+key,rows().length===count,rows().length);
+  }
+  const bench=JSON.parse(askPage.match(/<script id="bench-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const showcaseSource=fs.readFileSync(path.join(__dirname,"../showcase/app.js"),"utf8");
+  const tableSource=showcaseSource.slice(showcaseSource.indexOf("function table("),showcaseSource.indexOf("function detail("));
+  const tableContext={el:(parent,tag,value,cls)=>{const item={tag,cls,children:[]};parent.children.push(item);return item}};
+  vm.createContext(tableContext);vm.runInContext(tableSource,tableContext);
+  const tableParent={children:[]};tableContext.table(tableParent,[["字段"],["数据"]]);
+  ok("展示台表格使用横向滚动容器",tableParent.children[0].cls==="tw" && tableParent.children[0].children[0].tag==="table");
+  const all=bench.summary.全部;
+  ok("冻结五组联合达标与答对计数",Object.values(all.各组).map(v=>v.联合达标).join()==="16,11,40,76,86" && Object.values(all.各组).map(v=>v.答对).join()==="23,19,51,84,93");
+  ok("PDF 配对收益",all.配对.DB.joint.救回===46 && all.配对.DB.joint.退步===0);
+  ok("问答数据金标隔离",!/"(?:judge|dataset|reference_answer)"\s*:/.test(JSON.stringify(askData)));
+  for(const name of ["TimeGuard-RAG-面试展示台.html","TimeGuard-RAG-逐题回放.html","TimeGuard-RAG-财报问答.html","benchmark.html","TimeGuard-RAG-实验导览.html"]){
+    const file=fs.readFileSync(path.join(__dirname,"..",name),"utf8");
+    ok(name+" 离线资源与产品文案",!/<(?:script|link)\b[^>]*\b(?:src|href)=["']https?:/i.test(file) && !/你做的|你加的部分|你已有/.test(file));
+  }
   console.log("INFO  回答里对不回原文的引用标记共 " + stats.unmapped + " 处(同一个编号出现几次算几处)");
   console.log("INFO  逐题打开时页面里的表格共 " + stats.tables + " 个,全部在可横向滚动的容器里");
 } catch (e) {

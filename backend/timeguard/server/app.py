@@ -122,7 +122,11 @@ def create_app(db_path=None, graph=None, capacity=2, timeout=120, cooldown=15):
         async with httpx.AsyncClient(trust_env=False, timeout=timeout) as http:
             app.state.graph = graph or native_graph(http, read_json("data/ingestion.json"))
             yield
+    from fastapi.middleware.cors import CORSMiddleware
     app = FastAPI(title="财报证据计算", lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=["null"],
+                       allow_origin_regex=r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$",
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
     @app.get("/metrics")
     async def metrics():

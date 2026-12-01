@@ -1,36 +1,3 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TimeGuard · 财报问答</title>
-<!--STYLE-->
-</head>
-<body>
-<aside class="rail">
-  <a class="brand" href="#" aria-label="TimeGuard 首页"><i aria-hidden="true"></i>TimeGuard</a>
-  <button class="new" id="new" type="button">＋　新的提问</button>
-  <section id="history" hidden><h2>最近查看</h2><div id="recent"></div></section>
-  <a class="replay" id="replay" href="TimeGuard-RAG-逐题回放.html">开发者回放 ↗</a>
-  <a href="benchmark.html">6.2 五组结果 ↗</a>
-</aside>
-<main>
-  <header><span>财报问答</span><span id="batch" class="mode">历史批次 · 离线演示</span></header>
-  <div class="desk">
-    <section id="welcome"><h1>你想了解哪份财报？</h1>
-      <p>输入公司或财务指标，从 150 个已收录的问题中查看回答和出处。</p></section>
-    <form id="form"><label for="query" id="search-label">查找财报问题</label>
-      <div class="field"><input type="search" id="query" autocomplete="off" placeholder="例如：Verizon、退休福利、inventory"><button type="submit">查找</button></div></form>
-    <section id="matches" hidden><h2 id="count" aria-live="polite"></h2><div id="results"></div></section>
-    <section id="examples"><h2>从这些问题开始</h2><div id="cards"></div></section>
-    <article id="conversation" hidden>
-      <p class="company" id="company"></p><h1 id="question" tabindex="-1"></h1>
-      <section class="response"><h2>TimeGuard 回答</h2><p id="assessment" hidden></p><div id="answer"></div></section>
-      <section id="sources" hidden><h2>回答引用的材料</h2><div id="references"></div></section>
-    </article>
-  </div>
-</main>
-<dialog id="source"><div class="dialog-head"><h2 id="source-title">引用出处</h2><button type="button" id="close">关闭</button></div>
-  <p id="document"></p><p class="notice" id="status"></p><pre id="excerpt"></pre></dialog>
-<!--DATA-->
-<!--APP-->
-</body></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>TimeGuard 财报问答</title>
+<a href="../TimeGuard-RAG-财报问答.html">打开离线财报问答</a>
+<script>location.replace("../TimeGuard-RAG-财报问答.html"+location.hash)</script></html>

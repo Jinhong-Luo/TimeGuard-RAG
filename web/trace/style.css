@@ -243,3 +243,5 @@ table.facts-t{width:100%;border-collapse:collapse;font-size:.84rem}
 .ov th,.ov td{border-top:1px solid var(--line);padding:4px 10px 4px 0;text-align:left;white-space:nowrap}
 .ov thead th{border-top:0;color:var(--muted);font-weight:650}
 .foot{color:var(--muted);font-size:.8rem;margin-top:18px;line-height:1.6}
+
+.full-arm{background:var(--brand-soft)}.top{background:var(--bg-nav)}
