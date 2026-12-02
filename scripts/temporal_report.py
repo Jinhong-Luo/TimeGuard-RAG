@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from five62_report import bootstrap
+from five62_report import bootstrap, physical_cost
 from timeguard.common import digest, read_json, read_jsonl, write_json
 from timeguard.evals.judge import citation_context
 from timeguard.evidence.citation_spans import visible_sections
@@ -133,6 +133,7 @@ def main(root, public_file):
     if len({(r["id"],r["arm"]) for r in merged}) != 1080:
         raise ValueError("合表位置不完整")
     report = statistics(rows)
+    report["本批物理请求含连通预检"] = physical_cost(root)
     report["公开150与时点30"] = {a:{s:{"分母":len(part),"联合达标":sum(r["answer_correct"] is True and r["citation_support"] is True for r in part)}
                                      for s in ("公开","时点") for part in [[r for r in merged if r["arm"]==a and r["subset"]==s]]} for a in "RABCDE"}
     write_json(root/"temporal_positions.json",rows)
