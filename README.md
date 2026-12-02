@@ -46,3 +46,7 @@ python -m timeguard.evals.financebench_paired --help
 本地归档从 `reports/阅读索引.md` 开始查阅。实验汇总和逐轮分析存入 `reports/`，逐题轨迹存入 `runs/`。这两个目录都由 Git 忽略。仓库提供评分实现、排期和部署输入。此前公开的冻结版本仍可在 Git 历史中查阅。
 
 目录划分参考了 Onyx 按能力组织后端、将前端和部署单独放置的做法。[Onyx 后端源码](https://github.com/onyx-dot-app/onyx/tree/main/backend/onyx) · [固定版本的 RAGFlow](https://github.com/infiniflow/ragflow/tree/v0.27.3)
+
+## 确定性计算和时点对照
+
+在同一批 150 道 FinanceBench 题上，D 组回答与引用同时达标 86 题，新增计算核验的 E 组为 85 题。30 道独立时点题中，D 组开启披露日过滤后，检索出现未来文档的题数从 29 降为 0。关闭过滤的 16 题在答案中实际引用了可定位的未来文档。四类判断均由模型或程序产生，本轮跳过了人工盲审。完整的逐题结果见实验看板。

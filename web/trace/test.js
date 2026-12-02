@@ -292,6 +292,13 @@ try {
   vm.createContext(tableContext);vm.runInContext(tableSource,tableContext);
   const tableParent={children:[]};tableContext.table(tableParent,[["字段"],["数据"]]);
   ok("展示台表格使用横向滚动容器",tableParent.children[0].cls==="tw" && tableParent.children[0].children[0].tag==="table");
+  const incremental=bench.increment;
+  const publicRows=Object.values(incremental.公开题), timeRows=Object.values(incremental.时点题);
+  ok("公开题六组与逐题联合达标",publicRows.length===150 && publicRows.every(row=>Object.keys(row).length===6) &&
+    ["D","E"].map(g=>publicRows.filter(row=>row[g].every(v=>v===true)).length).join()==="86,85");
+  ok("时点题七组与未来文档记录",timeRows.length===30 && timeRows.every(row=>Object.keys(row.配置).length===7) &&
+    timeRows.every(row=>row.配置.D.slice(0,3).every(v=>v===false)) &&
+    [0,1,2].map(i=>timeRows.filter(row=>row.配置["D-no-asof"][i]).length).join()==="29,23,16");
   const all=bench.summary.全部;
   ok("冻结五组联合达标与答对计数",Object.values(all.各组).map(v=>v.联合达标).join()==="16,11,40,76,86" && Object.values(all.各组).map(v=>v.答对).join()==="23,19,51,84,93");
   ok("PDF 配对收益",all.配对.DB.joint.救回===46 && all.配对.DB.joint.退步===0);

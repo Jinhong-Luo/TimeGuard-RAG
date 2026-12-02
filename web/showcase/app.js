@@ -73,13 +73,41 @@ function architecture(){
  const boundary=el(main,"section",null,"tg-card");el(boundary,"h2","工程职责边界");
  table(boundary,[["RAGFlow 原生底座","TimeGuard 项目层"],["DeepDOC 分块解析","入库审计、公司与披露日门控"],["BGE 向量化","期间重排、双 Agent 缺项补搜"],["ES 混合检索","按需 PDF 原页回读"],["原生 Agentic 研究图","LangGraph 与 Decimal 核验、会话容错"]]);
 }
+function incrementalResults(parent){
+ const results=bench.increment;
+ const card=el(parent,"section",null,"tg-card");
+ el(card,"h2","确定性计算与财报披露日");
+ el(card,"p","同一批 150 道公开题，D 组答对且引用充分 86 题，增加计算核验的 E 组为 85 题。E 组实际重新作答 5 题。两组沿用同一套模型盲评。");
+ const publicRows=Object.entries(results.公开题);
+ const groups=["R","A","B","C","D","E"];
+ const joint=([answer,citation])=>answer===true&&citation===true;
+ table(card,[["公开题",...groups],["答案与引用均达标",...groups.map(g=>publicRows.filter(([,arms])=>joint(arms[g])).length+" / 150")]]);
+ const details=el(card,"details");
+ el(details,"summary","查看 150 题逐配置评分");
+ const mark=v=>v===true?"通过":v===false?"未通过":"待核";
+ table(details,[["题号（答案 / 引用）",...groups],...publicRows.map(([id,arms])=>[id,...groups.map(g=>arms[g].map(mark).join(" / "))])]);
+ el(card,"h3","30 道时点题");
+ el(card,"p","开启截止日过滤的 D 组没有检索到未来文档。关闭过滤后，29 题检索到未来文档，其中 23 题将未来文档送入终答，16 题在答案里实际引用。");
+ const timeGroups=[...groups,"D-no-asof"];
+ const timeRows=Object.entries(results.时点题);
+ table(card,[["题数（共 30）",...timeGroups],...["检索到未来文档","终答收到未来文档","引用了未来文档"].map((name,i)=>[name,...timeGroups.map(g=>timeRows.filter(([,row])=>row.配置[g][i]).length)])]);
+ const matrix=el(card,"details");
+ el(matrix,"summary","查看 T01 至 T30 的逐题矩阵");
+ el(matrix,"p","每格依次记录检索、送达、引用是否出现未来文档。引文映射不完整时另行标注。");
+ table(matrix,[["题号","公司","截止日",...timeGroups],...timeRows.map(([id,row])=>[id,row.公司,row.截止日,...timeGroups.map(g=>{
+  const values=row.配置[g];
+  return values.slice(0,3).map(b=>b?"有":"无").join(" / ")+" · "+values[3];
+ })])]);
+}
+
 function dashboard(p){
+ incrementalResults(main);
  const key=p.get("split"),s=bench.summary[key]?.各组?bench.summary[key]:bench.summary.全部;
  el(main,"h1","五组配对消融实验");for(const [name,set] of Object.entries(bench.summary))if(set.各组)button(main,name+" ("+set.各组.D.题数+")",()=>route("bench","split",name));
  for(const [kind,label] of [["bars","联合达标与答案正确"],["forest","配对差值与 95% 区间"],["cost","联合达标率与成本"]]){
  const card=el(main,"section",null,"tg-card");el(card,"h2",label);const plot=el(card,"div");function draw(axis){plot.replaceChildren(experimentChart(kind,s,axis))}if(kind==="cost")for(const axis of ["耗时中位秒","input","pages"])button(card,axis,()=>draw(axis));draw("耗时中位秒")}
  table(main,[["组别","缺项筛选与补搜","按需 PDF"],["R","上游原生","上游原生"],["A","关","关"],["B","开","关"],["C","关","开"],["D","开","开"]]);table(main,[["组别",...Object.keys(s.各组.D)],...Object.entries(s.各组).map(([k,v])=>[k,...Object.keys(s.各组.D).map(col=>v[col])])]);detail(main,"模块交互效应",s.交互);
- el(main,"p","模型盲评结果，独立人工盲审待完成。D−R 反映当前 CLI 模型桥、上游时间预算及并发条件。全量 D−C 联合差值区间包含零。");
+ el(main,"p","模型盲评结果，本批已按计划跳过人工审查。D−R 反映当前 CLI 模型桥、上游时间预算及并发条件。全量 D−C 联合差值区间包含零。");
  const categories=[["入库与索引审计",2],["范围与披露日",6],["证据筛选与补搜",10],["证据交付与计算",13],["会话续接与幂等",16],["服务容错",20]];
  let start=0;
  for(const [name,end] of categories){

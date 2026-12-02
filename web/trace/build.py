@@ -72,6 +72,16 @@ def load_showcase():
 def main():
     data = load()
     bench, filing_dates = load_showcase()
+    increment = json.loads((HERE / "increment-results.json").read_text(encoding="utf-8"))
+    if set(increment["公开题"]) != set(data["questions"]) or any(
+        set(arms) != set("RABCDE") for arms in increment["公开题"].values()
+    ):
+        raise ValueError("增量公开题与冻结的六组题号不一致")
+    if len(increment["时点题"]) != 30 or any(
+        set(row["配置"]) != set("RABCDE") | {"D-no-asof"} for row in increment["时点题"].values()
+    ):
+        raise ValueError("时点实验位置不完整")
+    bench["increment"] = increment
     data["spotlights"] = bench["spotlights"]
     source = Path(os.environ.get("TIMEGUARD_FIVE62_DISPLAY", Path(HERE, "five62-display.json")))
     latest = json.loads(source.read_text(encoding="utf-8-sig"))
