@@ -32,7 +32,8 @@ def transport_failure(error):
     return isinstance(error, (TimeoutError, ConnectionError, urllib.error.URLError)) or any(
         s in message for s in ("timed out", "timeout", "超时", "stream disconnected", "connection reset",
         "connection refused", "connection closed", "error sending request", "temporarily unavailable",
-        "transport error", "network error", "http 408", "http 503", "http 504"))
+        "transport error", "network error", "http 408", "http 503", "http 504",
+        "workspace routing discovery failed")) or message.strip() == "readerror"
 
 
 def call(folder, label, body, rt, effort):

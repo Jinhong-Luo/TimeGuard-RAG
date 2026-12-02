@@ -56,8 +56,12 @@ def setup(root, rt, upstream, history):
     return saved
 
 
-def prefixes(root, ids, queries, spec, on_result=None, *, prefix_order="RAB"):
+def prefixes(root, ids, queries, spec, on_result=None, *, prefix_order="RAB", max_attempts=None):
     known = {}
+    attempts = Counter()
+    if max_attempts is not None:
+        for journal in (root / "generation").glob("*/started.jsonl"):
+            attempts.update(item["position"] for item in read_jsonl(journal))
     for path in sorted((root / "generation").glob("*/results.jsonl")):
         with path.open(encoding="utf8") as stream:
             for line in stream:
@@ -80,6 +84,8 @@ def prefixes(root, ids, queries, spec, on_result=None, *, prefix_order="RAB"):
                 if not failed or not all(transport_failure(str(e.get("response") or e.get("error"))) or
                                          e.get("http_status") in (408, 503, 504) for e in failed):
                     raise RuntimeError("存在待诊断的非传输失败：" + pos)
+            if max_attempts is not None and attempts[pos] >= max_attempts:
+                raise RuntimeError("位置已达到正式尝试上限：" + pos)
             planned.append({**queries[ident], "prefix": prefix, "position": pos,
                             "pair_arm": "A0" if prefix == "R" else "A1"})
     if planned:

@@ -48,9 +48,9 @@ def run(root, upstream, retrieval, preflight):
     ungated = root / "ungated"
     ungated.mkdir(exist_ok=True)
     for ids in groups:
-        rows = prefixes(root, ids, queries, spec)
+        rows = prefixes(root, ids, queries, spec, max_attempts=4)
         finish(root, ids, rows, rt, state, gold_path=gold)
-        rows = prefixes(ungated, ids, queries, {**spec, "disable_as_of": True}, prefix_order="B")
+        rows = prefixes(ungated, ids, queries, {**spec, "disable_as_of": True}, prefix_order="B", max_attempts=4)
         finish(ungated, ids, rows, rt, state, gold_path=gold, arms={"D"})
     positions = [read_json(root / "judging" / q / (arm + ".json")) for q in queries for arm in "RABCD"]
     save(root / "positions.json", positions)
