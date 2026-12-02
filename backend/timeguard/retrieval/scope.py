@@ -23,7 +23,7 @@ def quarters(text):
     return [i for i, pattern in enumerate(QUARTER, 1) if re.search(pattern, text, re.I)]
 
 
-def scope(question, documents, as_of=None):
+def scope(question, documents, as_of=None, *, filter_as_of=True):
     cutoff_match = AS_OF.search(question)
     cutoffs = [date.fromisoformat(v) for v in (as_of, cutoff_match[1] if cutoff_match else None) if v]
     written_date = EN_DATE.search(question)
@@ -56,7 +56,7 @@ def scope(question, documents, as_of=None):
     for doc in documents:
         if companies and doc["company"] not in companies:
             continue
-        if cutoff:
+        if cutoff and filter_as_of:
             published = doc.get("published_at")
             if not published or date.fromisoformat(published) > cutoff:
                 continue

@@ -2,17 +2,20 @@
   "3M_2018_10K": {
     "accession": "0001558370-19-000470",
     "published_at": "2019-02-07",
-    "source": "https://www.sec.gov/Archives/edgar/data/66740/000155837019000470/0001558370-19-000470-index.htm"
+    "source": "https://www.sec.gov/Archives/edgar/data/66740/000155837019000470/0001558370-19-000470-index.htm",
+    "pdf_sha256": "faf10c53fc6f1a8aa346ec3db79145e3ae6fbb3753c8064924e174d0a973934d"
   },
   "3M_2022_10K": {
     "accession": "0000066740-23-000014",
     "published_at": "2023-02-08",
-    "source": "https://www.sec.gov/Archives/edgar/data/66740/000006674023000014/0000066740-23-000014-index.htm"
+    "source": "https://www.sec.gov/Archives/edgar/data/66740/000006674023000014/0000066740-23-000014-index.htm",
+    "pdf_sha256": "d5cf549543a24b04228fd2af979ff2ca94cf64fb008a789340cb9117fbcfde5d"
   },
   "3M_2023Q2_10Q": {
     "accession": "0000066740-23-000058",
     "published_at": "2023-07-25",
-    "source": "https://www.sec.gov/Archives/edgar/data/66740/000006674023000058/0000066740-23-000058-index.htm"
+    "source": "https://www.sec.gov/Archives/edgar/data/66740/000006674023000058/0000066740-23-000058-index.htm",
+    "pdf_sha256": "3e66115793459f42185feeeab4e7f07dd27ab6dd465d0694ce415e861029cf93"
   },
   "JOHNSON_JOHNSON_2022Q4_EARNINGS": {
     "published_at": "2023-01-24",
@@ -60,5 +63,653 @@
     "published_at": "2023-05-30",
     "pdf_sha256": "8e8f99f270b065e105636f54b2684f4c4170b3fc80845ae2f393bf66f3291d2c",
     "source": "https://www.sec.gov/Archives/edgar/data/77476/000110465923066134/0001104659-23-066134-index.htm"
+  },
+  "ACTIVISIONBLIZZARD_2019_10K": {
+    "accession": "0000718877-20-000003",
+    "published_at": "2020-02-27",
+    "report_end": "2019-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/718877/000071887720000003/0000718877-20-000003-index.htm",
+    "issuer": "Activision Blizzard, Inc.",
+    "pdf_sha256": "017f1bbc1e37f2945a41fa2b5cf39d822e1e9d435a2c2b9c6b1cc76cd114a2df"
+  },
+  "ADOBE_2015_10K": {
+    "accession": "0000796343-16-000224",
+    "published_at": "2016-01-19",
+    "report_end": "2015-11-27",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634316000224/0000796343-16-000224-index.htm",
+    "issuer": "ADOBE SYSTEMS INC",
+    "pdf_sha256": "f9ddba652f19e20752d98b1b4cedcebcb1a9a6d11dd23ab2e2f00f009a164c24"
+  },
+  "ADOBE_2016_10K": {
+    "accession": "0000796343-17-000031",
+    "published_at": "2017-01-20",
+    "report_end": "2016-12-02",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634317000031/0000796343-17-000031-index.htm",
+    "issuer": "ADOBE SYSTEMS INC",
+    "pdf_sha256": "655153cdaed14d7093e98ff75595bf850a0d2299fa851ccf5b344ebc2d5038ae"
+  },
+  "ADOBE_2017_10K": {
+    "accession": "0000796343-18-000015",
+    "published_at": "2018-01-22",
+    "report_end": "2017-12-01",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634318000015/0000796343-18-000015-index.htm",
+    "issuer": "ADOBE SYSTEMS INC",
+    "pdf_sha256": "ace32580369138998de84a0d0e24943766aa8374a17b823fdfae980b9c1458bd"
+  },
+  "ADOBE_2022_10K": {
+    "accession": "0000796343-23-000007",
+    "published_at": "2023-01-17",
+    "report_end": "2022-12-02",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/796343/000079634323000007/0000796343-23-000007-index.htm",
+    "issuer": "ADOBE INC.",
+    "pdf_sha256": "ce8c716abac26bfa38ae6b71d703112852c8591a4bb19f7c1177beb1dfc87ad2"
+  },
+  "AES_2022_10K": {
+    "accession": "0000874761-23-000010",
+    "published_at": "2023-03-01",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/874761/000087476123000010/0000874761-23-000010-index.htm",
+    "issuer": "AES CORP",
+    "pdf_sha256": "9c5de2227534c4d6bf3d805f635bad5d82eddf8e4183a85a3d1311b48b50291d"
+  },
+  "AMAZON_2017_10K": {
+    "accession": "0001018724-18-000005",
+    "published_at": "2018-02-02",
+    "report_end": "2017-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872418000005/0001018724-18-000005-index.htm",
+    "issuer": "AMAZON COM INC",
+    "pdf_sha256": "f8af08ff6c4147351ec3a6e5e2c74e104678ce68fb0d6d476b1e43f685c09a3f"
+  },
+  "AMAZON_2019_10K": {
+    "accession": "0001018724-20-000004",
+    "published_at": "2020-01-31",
+    "report_end": "2019-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872420000004/0001018724-20-000004-index.htm",
+    "issuer": "AMAZON COM INC",
+    "pdf_sha256": "d7df8c6cf3e351a8d68c7473be4159723d545260a32dbc82a8dd11c254c5584a"
+  },
+  "AMCOR_2020_10K": {
+    "accession": "0001748790-20-000025",
+    "published_at": "2020-08-27",
+    "report_end": "2020-06-30",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1748790/000174879020000025/0001748790-20-000025-index.htm",
+    "issuer": "Amcor plc",
+    "pdf_sha256": "da158d5c68835374bcc52205663aa7653af1c2a6b31b09ab775c6e02a40da026"
+  },
+  "AMCOR_2023_10K": {
+    "accession": "0001748790-23-000030",
+    "published_at": "2023-08-17",
+    "report_end": "2023-06-30",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1748790/000174879023000030/0001748790-23-000030-index.htm",
+    "issuer": "Amcor plc",
+    "pdf_sha256": "84d7a0291a12f4e68352750dccda3754c78eefdf06e0b5462046357a1ed53332"
+  },
+  "AMD_2015_10K": {
+    "accession": "0000002488-16-000111",
+    "published_at": "2016-02-18",
+    "report_end": "2015-12-26",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248816000111/0000002488-16-000111-index.htm",
+    "issuer": "ADVANCED MICRO DEVICES INC",
+    "pdf_sha256": "105fff1c4af84a3d974b0f3fa224122e782aedca60fa3609f2789c80549dd8f6"
+  },
+  "AMD_2022_10K": {
+    "accession": "0000002488-23-000047",
+    "published_at": "2023-02-27",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000047/0000002488-23-000047-index.htm",
+    "issuer": "ADVANCED MICRO DEVICES INC",
+    "pdf_sha256": "a3bd74088fae0ad4aa03d04998a1f4c64fd0b3c693841601b0ac49b46cf5c1f4"
+  },
+  "AMERICANEXPRESS_2022_10K": {
+    "accession": "0000004962-23-000006",
+    "published_at": "2023-02-10",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496223000006/0000004962-23-000006-index.htm",
+    "issuer": "AMERICAN EXPRESS CO",
+    "pdf_sha256": "d3bbc7ab23d6160e07eab50a359e4d68c40efff9fde3baa168e7c40e06f568e6"
+  },
+  "AMERICANWATERWORKS_2020_10K": {
+    "accession": "0001410636-21-000101",
+    "published_at": "2021-02-24",
+    "report_end": "2020-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1410636/000141063621000101/0001410636-21-000101-index.htm",
+    "issuer": "American Water Works Company, Inc.",
+    "pdf_sha256": "6b43f1ed70b67c06483d28f8054270d597bce8507f298af2b1b6d9356d728602"
+  },
+  "AMERICANWATERWORKS_2021_10K": {
+    "accession": "0001410636-22-000048",
+    "published_at": "2022-02-16",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1410636/000141063622000048/0001410636-22-000048-index.htm",
+    "issuer": "American Water Works Company, Inc.",
+    "pdf_sha256": "701528ae6d14a77229468a829ee18f01ed439d5be012d0a915d2683335051029"
+  },
+  "AMERICANWATERWORKS_2022_10K": {
+    "accession": "0001410636-23-000020",
+    "published_at": "2023-02-15",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1410636/000141063623000020/0001410636-23-000020-index.htm",
+    "issuer": "American Water Works Company, Inc.",
+    "pdf_sha256": "aea336531f1f8b10ecee1dd61066aab29794504f1f4a1407c857bd1e20d7da40"
+  },
+  "BESTBUY_2017_10K": {
+    "accession": "0000764478-17-000008",
+    "published_at": "2017-03-24",
+    "report_end": "2017-01-28",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/764478/000076447817000008/0000764478-17-000008-index.htm",
+    "issuer": "BEST BUY CO INC",
+    "pdf_sha256": "4570187fa697f252e08c8f99c409446fbcde05b08358851d34d4cb1c8bd1cec8"
+  },
+  "BESTBUY_2019_10K": {
+    "accession": "0000764478-19-000009",
+    "published_at": "2019-03-28",
+    "report_end": "2019-02-02",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/764478/000076447819000009/0000764478-19-000009-index.htm",
+    "issuer": "BEST BUY CO INC",
+    "pdf_sha256": "d3228e9acd2ce498b97a9d2cb99c2330b9a04687b7947908646d205b3eadf30d"
+  },
+  "BESTBUY_2023_10K": {
+    "accession": "0000764478-23-000006",
+    "published_at": "2023-03-17",
+    "report_end": "2023-01-28",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/764478/000076447823000006/0000764478-23-000006-index.htm",
+    "issuer": "BEST BUY CO INC",
+    "pdf_sha256": "7ca465d31a08be29e8c08d756644d33d818c7254a1215720f265227005cda696"
+  },
+  "BESTBUY_2024Q2_10Q": {
+    "accession": "0000764478-23-000041",
+    "published_at": "2023-09-01",
+    "report_end": "2023-07-29",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/764478/000076447823000041/0000764478-23-000041-index.htm",
+    "issuer": "BEST BUY CO INC",
+    "pdf_sha256": "cf9efb922bdd28d726d7e1605c5fa1f263dda72e033989e3bc9ee3a3bb356c03"
+  },
+  "BOEING_2018_10K": {
+    "accession": "0000012927-19-000010",
+    "published_at": "2019-02-08",
+    "report_end": "2018-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/12927/000001292719000010/0000012927-19-000010-index.htm",
+    "issuer": "BOEING CO",
+    "pdf_sha256": "6f1ace34b3b01778ad7d92d43ccd2f76513d5159ef48fbc07b510296cf2d07dc"
+  },
+  "BOEING_2022_10K": {
+    "accession": "0000012927-23-000007",
+    "published_at": "2023-01-27",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/12927/000001292723000007/0000012927-23-000007-index.htm",
+    "issuer": "BOEING CO",
+    "pdf_sha256": "09285ff7ee737d3302977104aa05cc53c9dfb0161f3461a89b583dc38b9f2ab6"
+  },
+  "COCACOLA_2017_10K": {
+    "accession": "0000021344-18-000008",
+    "published_at": "2018-02-23",
+    "report_end": "2017-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/21344/000002134418000008/0000021344-18-000008-index.htm",
+    "issuer": "COCA COLA CO",
+    "pdf_sha256": "b57c75cf20916904f31c6aa7644d6c110f019adf7c76782c7d0ede7b95c65ac1"
+  },
+  "CORNING_2021_10K": {
+    "accession": "0001437749-22-003247",
+    "published_at": "2022-02-14",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/24741/000143774922003247/0001437749-22-003247-index.htm",
+    "issuer": "CORNING INC /NY",
+    "pdf_sha256": "8023fac91ad417f996b692c506ee0e097effd091e698275288e4126cb8a2020e"
+  },
+  "CORNING_2022_10K": {
+    "accession": "0001437749-23-003123",
+    "published_at": "2023-02-13",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/24741/000143774923003123/0001437749-23-003123-index.htm",
+    "issuer": "CORNING INC /NY",
+    "pdf_sha256": "a63f102f045826b38ad21a606c33710f62932646fd7c0f1852ce411a4397a3ee"
+  },
+  "COSTCO_2021_10K": {
+    "accession": "0000909832-21-000014",
+    "published_at": "2021-10-06",
+    "report_end": "2021-08-29",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983221000014/0000909832-21-000014-index.htm",
+    "issuer": "COSTCO WHOLESALE CORP /NEW",
+    "pdf_sha256": "29e05b3862cf6ffa6cfda34ac82a9fa0fe76b67338c5924da3325c2ee3b08748"
+  },
+  "CVSHEALTH_2018_10K": {
+    "accession": "0000064803-19-000013",
+    "published_at": "2019-02-28",
+    "report_end": "2018-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/64803/000006480319000013/0000064803-19-000013-index.htm",
+    "issuer": "CVS HEALTH Corp",
+    "pdf_sha256": "bdc800e3f52a3e1d7a79c0973af3e94122fa08a76e335ea8305df60a09e1a0dc"
+  },
+  "CVSHEALTH_2022_10K": {
+    "accession": "0000064803-23-000009",
+    "published_at": "2023-02-08",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/64803/000006480323000009/0000064803-23-000009-index.htm",
+    "issuer": "CVS HEALTH Corp",
+    "pdf_sha256": "183c196a41793cd50002ff6b88f8c6d32e4fcb1117ab490a732414e1208cda8f"
+  },
+  "GENERALMILLS_2019_10K": {
+    "accession": "0001193125-19-184675",
+    "published_at": "2019-06-28",
+    "report_end": "2019-05-26",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/40704/000119312519184675/0001193125-19-184675-index.htm",
+    "issuer": "GENERAL MILLS INC",
+    "pdf_sha256": "e8120ce31b22136e15c14115cdfbf3ddc548e58f15b6febc350c422a4c12d9db"
+  },
+  "GENERALMILLS_2020_10K": {
+    "accession": "0001193125-20-186469",
+    "published_at": "2020-07-02",
+    "report_end": "2020-05-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/40704/000119312520186469/0001193125-20-186469-index.htm",
+    "issuer": "GENERAL MILLS INC",
+    "pdf_sha256": "626dd53f9b52e5895b7a7073e1c491008769970609c10e2f6cf8247ed85d6fae"
+  },
+  "GENERALMILLS_2022_10K": {
+    "accession": "0001193125-22-185257",
+    "published_at": "2022-06-30",
+    "report_end": "2022-05-29",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/40704/000119312522185257/0001193125-22-185257-index.htm",
+    "issuer": "GENERAL MILLS INC",
+    "pdf_sha256": "27f2cc507ffc056de3b679d124d51b80bd043ce7b8e867c59e2cdfe1d2ea5de3"
+  },
+  "JPMORGAN_2022_10K": {
+    "accession": "0000019617-23-000231",
+    "published_at": "2023-02-21",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961723000231/0000019617-23-000231-index.htm",
+    "issuer": "JPMORGAN CHASE & CO",
+    "pdf_sha256": "c269899950f36edfa496e3c8447a51d86d0a206442a96dc24dcd9317d55b957c"
+  },
+  "KRAFTHEINZ_2019_10K": {
+    "accession": "0001637459-20-000027",
+    "published_at": "2020-02-14",
+    "report_end": "2019-12-28",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1637459/000163745920000027/0001637459-20-000027-index.htm",
+    "issuer": "Kraft Heinz Co",
+    "pdf_sha256": "df1340e7b002e5f412d4c9073292d0f48a2988fd347d5a4f44d017b9680fbae2"
+  },
+  "LOCKHEEDMARTIN_2020_10K": {
+    "accession": "0000936468-21-000013",
+    "published_at": "2021-01-28",
+    "report_end": "2020-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/936468/000093646821000013/0000936468-21-000013-index.htm",
+    "issuer": "LOCKHEED MARTIN CORP",
+    "pdf_sha256": "1e68051a649270779fc5cb68806612a28d7d81288ed75dd37aa1858717bf55a0"
+  },
+  "LOCKHEEDMARTIN_2021_10K": {
+    "accession": "0000936468-22-000008",
+    "published_at": "2022-01-25",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/936468/000093646822000008/0000936468-22-000008-index.htm",
+    "issuer": "LOCKHEED MARTIN CORP",
+    "pdf_sha256": "d2486265fedea887bcc621f0b2dbb9670e66fe05203e1378b8e650c9564732fb"
+  },
+  "LOCKHEEDMARTIN_2022_10K": {
+    "accession": "0000936468-23-000009",
+    "published_at": "2023-01-26",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/936468/000093646823000009/0000936468-23-000009-index.htm",
+    "issuer": "LOCKHEED MARTIN CORP",
+    "pdf_sha256": "9a2317300d0f1e2623ba291fe9ec38fc779c1d1ad989dcfe6f862b77435c6923"
+  },
+  "MGMRESORTS_2018_10K": {
+    "accession": "0001564590-19-004807",
+    "published_at": "2019-02-27",
+    "report_end": "2018-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789570/000156459019004807/0001564590-19-004807-index.htm",
+    "issuer": "MGM Resorts International",
+    "pdf_sha256": "1b540737f91716aaa23b062499e6cab9c51d258e151f37eb8c65646bb588a0da"
+  },
+  "MGMRESORTS_2020_10K": {
+    "accession": "0001564590-21-009205",
+    "published_at": "2021-02-26",
+    "report_end": "2020-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789570/000156459021009205/0001564590-21-009205-index.htm",
+    "issuer": "MGM Resorts International",
+    "pdf_sha256": "98a9a55baf838309d16a730fd63efbcd146be1911b61abb3658b1774f360b099"
+  },
+  "MGMRESORTS_2022_10K": {
+    "accession": "0000789570-23-000008",
+    "published_at": "2023-02-24",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789570/000078957023000008/0000789570-23-000008-index.htm",
+    "issuer": "MGM Resorts International",
+    "pdf_sha256": "130b96c1309c97aaedcabee2fa5d5421e54491e618273bd33c3b1aeddad323ec"
+  },
+  "MICROSOFT_2016_10K": {
+    "accession": "0001193125-16-662209",
+    "published_at": "2016-07-28",
+    "report_end": "2016-06-30",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312516662209/0001193125-16-662209-index.htm",
+    "issuer": "MICROSOFT CORP",
+    "pdf_sha256": "f3555bd5ea1802770cc8f2a7ca766392e16fe6504f18688db681d852029404dc"
+  },
+  "MICROSOFT_2023_10K": {
+    "accession": "0000950170-23-035122",
+    "published_at": "2023-07-27",
+    "report_end": "2023-06-30",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/0000950170-23-035122-index.htm",
+    "issuer": "MICROSOFT CORP",
+    "pdf_sha256": "e534af371c824aab19b8d01f8bc0e9d1e0a3fb418a33119c5224a53d20a0d37b"
+  },
+  "NETFLIX_2015_10K": {
+    "accession": "0001065280-16-000047",
+    "published_at": "2016-01-28",
+    "report_end": "2015-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1065280/000106528016000047/0001065280-16-000047-index.htm",
+    "issuer": "NETFLIX INC",
+    "pdf_sha256": "b22ca874ef08f383bd0b1071677d44f4a242af668f855f00dc9c6d4ac94148e2"
+  },
+  "NETFLIX_2017_10K": {
+    "accession": "0001065280-18-000069",
+    "published_at": "2018-01-29",
+    "report_end": "2017-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1065280/000106528018000069/0001065280-18-000069-index.htm",
+    "issuer": "NETFLIX INC",
+    "pdf_sha256": "981a69bba010dd1709c74ccec9ca26c61635c02a4f22b76345d26021e88077d6"
+  },
+  "NIKE_2018_10K": {
+    "accession": "0000320187-18-000142",
+    "published_at": "2018-07-25",
+    "report_end": "2018-05-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018718000142/0000320187-18-000142-index.htm",
+    "issuer": "NIKE INC",
+    "pdf_sha256": "31de66f1e37cabf1785e0ffa66955bf003bf2a9dcf3f4ebe93732d063b7b6ebe"
+  },
+  "NIKE_2019_10K": {
+    "accession": "0000320187-19-000051",
+    "published_at": "2019-07-23",
+    "report_end": "2019-05-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018719000051/0000320187-19-000051-index.htm",
+    "issuer": "NIKE INC",
+    "pdf_sha256": "7dbdf1bcbf37dd6d6e694ce95bcb23cd6943d08cc9cd1e5ee9832ed8f7eebdc6"
+  },
+  "NIKE_2021_10K": {
+    "accession": "0000320187-21-000028",
+    "published_at": "2021-07-20",
+    "report_end": "2021-05-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018721000028/0000320187-21-000028-index.htm",
+    "issuer": "NIKE, Inc.",
+    "pdf_sha256": "73b54e5e0b1b0b33e51ac314f6d9a9db0bcc286269feb24a3445a5f1ff0f7789"
+  },
+  "NIKE_2023_10K": {
+    "accession": "0000320187-23-000039",
+    "published_at": "2023-07-20",
+    "report_end": "2023-05-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/320187/000032018723000039/0000320187-23-000039-index.htm",
+    "issuer": "NIKE, Inc.",
+    "pdf_sha256": "51f5a0fc6ede20de4f5cfdeae8791a57bdd65c95db2ceb263eb120696ff90172"
+  },
+  "PAYPAL_2022_10K": {
+    "accession": "0001633917-23-000033",
+    "published_at": "2023-02-10",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1633917/000163391723000033/0001633917-23-000033-index.htm",
+    "issuer": "PayPal Holdings, Inc.",
+    "pdf_sha256": "0c1dd6cd170261c6bd778de382a211a56a3bb1e009a429246370c97fa0defab3"
+  },
+  "PFIZER_2021_10K": {
+    "accession": "0000078003-22-000027",
+    "published_at": "2022-02-24",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/78003/000007800322000027/0000078003-22-000027-index.htm",
+    "issuer": "PFIZER INC",
+    "pdf_sha256": "ff3307d5f633c5dbe59a976f5ff5e086af04ba5a5135f2b6411c89538a22a665"
+  },
+  "Pfizer_2023Q2_10Q": {
+    "accession": "0000078003-23-000088",
+    "published_at": "2023-08-09",
+    "report_end": "2023-07-02",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/78003/000007800323000088/0000078003-23-000088-index.htm",
+    "issuer": "PFIZER INC",
+    "pdf_sha256": "bf6c059a1dd71bd56581c94bce650bd85b56de2f4d0a25b45f05804a8bd6684d"
+  },
+  "ULTABEAUTY_2023_10K": {
+    "accession": "0001558370-23-004581",
+    "published_at": "2023-03-24",
+    "report_end": "2023-01-28",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1403568/000155837023004581/0001558370-23-004581-index.htm",
+    "issuer": "Ulta Beauty, Inc.",
+    "pdf_sha256": "cdf2ebcfbc2eb9ecf880126d38b186cac1f683dae5bcb50cad15176bfc449ff4"
+  },
+  "VERIZON_2021_10K": {
+    "accession": "0000732712-22-000008",
+    "published_at": "2022-02-11",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/732712/000073271222000008/0000732712-22-000008-index.htm",
+    "issuer": "VERIZON COMMUNICATIONS INC",
+    "pdf_sha256": "f7fcb508f920e3df9a07bc858a6d9f0d3cd1e976a46efe72375c9ffb983822ac"
+  },
+  "VERIZON_2022_10K": {
+    "accession": "0000732712-23-000012",
+    "published_at": "2023-02-10",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/732712/000073271223000012/0000732712-23-000012-index.htm",
+    "issuer": "VERIZON COMMUNICATIONS INC",
+    "pdf_sha256": "403d7346e8a059472863d1789527f16e5127a61c2f6c4429012e6227f27576d7"
+  },
+  "WALMART_2018_10K": {
+    "accession": "0000104169-18-000028",
+    "published_at": "2018-03-30",
+    "report_end": "2018-01-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416918000028/0000104169-18-000028-index.htm",
+    "issuer": "Walmart Inc.",
+    "pdf_sha256": "661512df698c895a4a5ab3d4ab879fd8ffc8f17a9038e27bcb208401982b6c15"
+  },
+  "WALMART_2019_10K": {
+    "accession": "0000104169-19-000016",
+    "published_at": "2019-03-28",
+    "report_end": "2019-01-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416919000016/0000104169-19-000016-index.htm",
+    "issuer": "Walmart Inc.",
+    "pdf_sha256": "f1d1b052c2b68c5d68e3575de7069dc47914f03abb02771d2629b10bf7d9e377"
+  },
+  "WALMART_2020_10K": {
+    "accession": "0000104169-20-000011",
+    "published_at": "2020-03-20",
+    "report_end": "2020-01-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416920000011/0000104169-20-000011-index.htm",
+    "issuer": "Walmart Inc.",
+    "pdf_sha256": "0f9e2ebc9432caef54fe932ec91ccc6fea3eac89f370073462ae002eabb71a34"
+  },
+  "JPMORGAN_2023Q2_10Q": {
+    "accession": "0000019617-23-000432",
+    "published_at": "2023-08-03",
+    "report_end": "2023-06-30",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961723000432/0000019617-23-000432-index.htm",
+    "issuer": "JPMORGAN CHASE & CO",
+    "pdf_sha256": "eef2d9c1fdb5dc82be48166487a9e451c8544aec932a01fb06309ea7cd7122f5"
+  },
+  "JPMORGAN_2021Q1_10Q": {
+    "accession": "0000019617-21-000292",
+    "published_at": "2021-05-04",
+    "report_end": "2021-03-31",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961721000292/0000019617-21-000292-index.htm",
+    "issuer": "JPMORGAN CHASE & CO",
+    "pdf_sha256": "62518c05b02265dc13ca257d9ec0be0aec4449dad53db0c77d93444e7e2cfe97"
+  },
+  "JPMORGAN_2022Q2_10Q": {
+    "accession": "0000019617-22-000422",
+    "published_at": "2022-08-03",
+    "report_end": "2022-06-30",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/19617/000001961722000422/0000019617-22-000422-index.htm",
+    "issuer": "JPMORGAN CHASE & CO",
+    "pdf_sha256": "7d715f552d4eeb6b2a1ea8ae02237b5767306907e761270ac23d74ac5b7e44b5"
+  },
+  "CORNING_2020_10K": {
+    "accession": "0001562762-21-000023",
+    "published_at": "2021-02-12",
+    "report_end": "2020-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/24741/000156276221000023/0001562762-21-000023-index.htm",
+    "issuer": "CORNING INC /NY",
+    "pdf_sha256": "ef471ab9ff6067f117977df6df8b4b5007066286b733981475ac2ccf48d91e59"
+  },
+  "BLOCK_2016_10K": {
+    "accession": "0001628280-17-001754",
+    "published_at": "2017-02-27",
+    "report_end": "2016-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1512673/000162828017001754/0001628280-17-001754-index.htm",
+    "issuer": "Square, Inc.",
+    "pdf_sha256": "5ef866a19b1110dcdbd1b0bc3c513a04e3d05322384c754cf394ad63f9af8191"
+  },
+  "AMCOR_2022_8K_dated-2022-07-01": {
+    "accession": "0001104659-22-076855",
+    "published_at": "2022-07-01",
+    "report_end": "2022-06-30",
+    "form": "8-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1748790/000110465922076855/0001104659-22-076855-index.htm",
+    "issuer": "Amcor plc",
+    "pdf_sha256": "1de32e72c265486469f3b1c7cbfbe064a27055e60f7b43a81439986dda9025ad"
+  },
+  "MGMRESORTS_2022Q4_EARNINGS": {
+    "accession": "0000789570-23-000004",
+    "published_at": "2023-02-08",
+    "report_end": "2023-02-08",
+    "form": "8-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/789570/000078957023000004/0000789570-23-000004-index.htm",
+    "issuer": "MGM Resorts International",
+    "pdf_sha256": "fe9126b17c3656e50d53741b13cb5fb233d4adaf922e4d84072b1d5e564fbfbd"
+  },
+  "ULTABEAUTY_2023Q4_EARNINGS": {
+    "accession": "0001558370-23-003308",
+    "published_at": "2023-03-09",
+    "report_end": "2023-03-09",
+    "form": "8-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1403568/000155837023003308/0001558370-23-003308-index.htm",
+    "issuer": "Ulta Beauty, Inc.",
+    "pdf_sha256": "c7df6210a627042e231c9579982648a43f3ff8b630b4020540330c2a85e0d781"
+  },
+  "BLOCK_2020_10K": {
+    "accession": "0001512673-21-000008",
+    "published_at": "2021-02-23",
+    "report_end": "2020-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/1512673/000151267321000008/0001512673-21-000008-index.htm",
+    "issuer": "Square, Inc.",
+    "pdf_sha256": "c19a9fb25db3270e3a908c202855f4a54f000a06bf19a8b284331810228646fe"
+  },
+  "COCACOLA_2021_10K": {
+    "accession": "0000021344-22-000009",
+    "published_at": "2022-02-22",
+    "report_end": "2021-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/21344/000002134422000009/0000021344-22-000009-index.htm",
+    "issuer": "COCA COLA CO",
+    "pdf_sha256": "46a7059b9da795cd1ea9862d5b4f82a21e9b72e799351927a11f5cb4c528b592"
+  },
+  "FOOTLOCKER_2022_8K_dated-2022-05-20": {
+    "accession": "0001539497-22-001037",
+    "published_at": "2022-05-20",
+    "report_end": "2022-05-20",
+    "form": "8-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/850209/000153949722001037/0001539497-22-001037-index.htm",
+    "issuer": "FOOT LOCKER, INC.",
+    "pdf_sha256": "865f22331a5943a85e53e38d1753addbeb6c42270853cddd0abc73ab23d150e9"
+  },
+  "COCACOLA_2022_10K": {
+    "accession": "0000021344-23-000011",
+    "published_at": "2023-02-21",
+    "report_end": "2022-12-31",
+    "form": "10-K",
+    "source": "https://www.sec.gov/Archives/edgar/data/21344/000002134423000011/0000021344-23-000011-index.htm",
+    "issuer": "COCA COLA CO",
+    "pdf_sha256": "9f91bb914d94d014cfca96e1021c932d5476d8b8ac2a933767bac4c438fd7a71"
+  },
+  "MGMRESORTS_2023Q2_10Q": {
+    "accession": "0000789570-23-000019",
+    "published_at": "2023-08-02",
+    "report_end": "2023-06-30",
+    "form": "10-Q",
+    "source": "https://www.sec.gov/Archives/edgar/data/789570/000078957023000019/0000789570-23-000019-index.html",
+    "issuer": "MGM Resorts International",
+    "pdf_sha256": "09c02fd40073570ae0826d707674154a9cd55a895e94096a82fcf0a4447ea64d"
+  },
+  "AMCOR_2023Q4_EARNINGS": {
+    "accession": "0001748790-23-000028",
+    "published_at": "2023-08-16",
+    "report_end": "2023-08-16",
+    "form": "8-K",
+    "issuer": "Amcor plc",
+    "source": "https://www.sec.gov/Archives/edgar/data/1748790/000174879023000028/0001748790-23-000028-index.htm",
+    "pdf_sha256": "d155b7808e78167831648f476b7e3578e2d98645dee30862bbef4ff50fa24bf4"
+  },
+  "AMCOR_2023Q2_10Q": {
+    "accession": "0001748790-23-000007",
+    "published_at": "2023-02-08",
+    "report_end": "2022-12-31",
+    "form": "10-Q",
+    "issuer": "Amcor plc",
+    "source": "https://www.sec.gov/Archives/edgar/data/1748790/000174879023000007/0001748790-23-000007-index.htm",
+    "pdf_sha256": "71c39c3f338fc81a99e128e8e871e265818657670a7d29a62c454c905f94524c"
+  },
+  "FOOTLOCKER_2022_8K_dated_2022-08-19": {
+    "accession": "0001539497-22-001461",
+    "published_at": "2022-08-19",
+    "report_end": "2022-08-19",
+    "form": "8-K",
+    "issuer": "Foot Locker, Inc.",
+    "source": "https://www.sec.gov/Archives/edgar/data/850209/000153949722001461/n2655_x13-8k.htm",
+    "pdf_sha256": "70fd2d5bfc6955424196b372a5273ffbc74d2f0153f291e10e73edc37962a14e"
   }
 }

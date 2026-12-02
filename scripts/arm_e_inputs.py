@@ -7,7 +7,7 @@ from timeguard.common import digest, read_json, write_json
 from timeguard.evidence.citation_spans import visible_sections
 
 
-def prepare(source, output):
+def prepare(source, output, expected_count=150):
     positions = {r["id"]: r for r in read_json(source / "positions.json") if r["arm"] == "D"}
     branches = {q: read_json(source / "branches" / q / "B/outcomes.json") for q in positions}
     records = {}
@@ -56,8 +56,8 @@ def prepare(source, output):
                     raise ValueError("同一题出现不同的锁定证据")
                 records[q] = digest(record)
                 write_json(output / "inputs" / (q + ".json"), record)
-    if set(records) != set(positions) or len(records) != 150:
-        raise ValueError(f"仅还原 {len(records)}/150 题，缺少 {sorted(set(positions)-set(records))[:10]}")
+    if set(records) != set(positions) or len(records) != expected_count:
+        raise ValueError(f"仅还原 {len(records)}/{expected_count} 题，缺少 {sorted(set(positions)-set(records))[:10]}")
     write_json(output / "inputs.json", records)
     return records
 

@@ -244,15 +244,17 @@ def derive(root, row, rt, state):
     return result
 
 
-def finish(root, ids, rows, rt, state):
+def finish(root, ids, rows, rt, state, *, gold_path="data/financebench/gold.jsonl", arms=None):
     judge.MODEL, judge.EFFORT = C["model"], C["judge_effort"]
     if not judge.INSTRUCTIONS.endswith(JUDGE_EXTRA):
         judge.INSTRUCTIONS += JUDGE_EXTRA
-    gold = {r["id"]: r for r in read_jsonl("data/financebench/gold.jsonl")}
+    gold = {r["id"]: r for r in read_jsonl(gold_path)}
     def grade_prefixes(ident):
         for row in (r for r in rows if r["id"] == ident):
             branch = derive(root, row, rt, state)
             for arm, ref in branch["outcomes"].items():
+                if arms is not None and arm not in arms:
+                    continue
                 answer = row if ref.get("from_prefix") else ref
                 request = judge.build_request(gold[ident], answer)
                 material = row["native_trace"]["evidence_layers"]["answers"]

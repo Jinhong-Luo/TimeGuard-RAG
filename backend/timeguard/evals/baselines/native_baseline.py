@@ -207,7 +207,8 @@ async def native_worker(spec):
             messages = [{"role": "user", "content": q["question"]}]
             if candidate in SCOPED and state.get("five_prefix") != "R":
                 from timeguard.retrieval.scope import scope
-                state["plan"] = scope(q["question"], spec["documents"], q.get("as_of"))
+                state["plan"] = scope(q["question"], spec["documents"], q.get("as_of"),
+                                      filter_as_of=not spec.get("disable_as_of", False))
                 if not state["plan"]["companies"] or (paired and len(state["plan"]["companies"]) != 1):
                     row.update(answer="请明确要查询的公司。", reference={"chunks": []})
                     if paired:

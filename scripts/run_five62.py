@@ -56,7 +56,7 @@ def setup(root, rt, upstream, history):
     return saved
 
 
-def prefixes(root, ids, queries, spec, on_result=None):
+def prefixes(root, ids, queries, spec, on_result=None, *, prefix_order="RAB"):
     known = {}
     for path in sorted((root / "generation").glob("*/results.jsonl")):
         with path.open(encoding="utf8") as stream:
@@ -69,7 +69,7 @@ def prefixes(root, ids, queries, spec, on_result=None):
                     known[pos] = row
     planned = []
     for ident in ids:
-        for prefix in "RAB":
+        for prefix in prefix_order:
             pos = f"{ident}-{prefix}"
             if pos in known:
                 if known[pos]["status"] == "ok":
@@ -90,7 +90,7 @@ def prefixes(root, ids, queries, spec, on_result=None):
         if rc or len(rows) != len(planned) or any(r["status"] != "ok" for r in rows):
             raise RuntimeError("研究位置未完整，请查看本批逐题记录")
         known.update({r["position"]: r for r in rows})
-    return [known[f"{i}-{p}"] for i in ids for p in "RAB"]
+    return [known[f"{i}-{p}"] for i in ids for p in prefix_order]
 
 
 def main():
