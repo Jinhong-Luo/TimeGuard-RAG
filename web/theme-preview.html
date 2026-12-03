@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TimeGuard-RAG · UI 主题与四视图原型预览 (v2)</title>
+  <link rel="stylesheet" href="shared/theme.css">
+  <style>
+    /* 预览页补充样式（用于图表、微交互与视图布局示意） */
+    .preview-banner {
+      background: #fefce8;
+      border-bottom: 1px solid #fde047;
+      color: #713f12;
+      font-size: 12.5px;
+      padding: 6px clamp(14px, 2.4vw, 28px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .preset-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-1);
+      border-radius: var(--r-sm);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .preset-card:hover { background: var(--bg-subtle); border-color: var(--line-2); }
+    .preset-card.active { background: var(--brand-soft); border-color: var(--brand); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.12); }
+    .preset-title { font-size: 13px; font-weight: 700; color: var(--ink-1); }
+    .preset-sub { font-size: 11.5px; color: var(--ink-3); line-height: 1.4; }
+    .chat-user {
+      align-self: flex-end;
+      max-width: 82%;
+      background: var(--bg-nav);
+      color: #f8fafc;
+      padding: 11px 15px;
+      border-radius: 14px 14px 4px 14px;
+      font-size: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .chat-assistant {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-1);
+      border-radius: 4px 14px 14px 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cutoff-box {
+      border: 1px solid var(--layer-time-border);
+      background: var(--layer-time-bg);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .doc-pill-allow { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); padding: 2px 8px; border-radius: 5px; font: 600 12px var(--font-mono); }
+    .doc-pill-block { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); padding: 2px 8px; border-radius: 5px; font: 600 12px var(--font-mono); text-decoration: line-through; opacity: 0.85; }
+    .bar-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 92px; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-1); }
+    .bar-row:last-child { border-bottom: 0; }
+    .bar-tracks { display: flex; flex-direction: column; gap: 5px; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    .funnel {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .funnel-step {
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-1);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      position: relative;
+    }
+    .funnel-val { font: 750 20px/1.2 var(--font-mono); color: var(--ink-1); }
+    .funnel-lbl { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .code-path { font: 600 12px var(--font-mono); color: var(--brand-dark); background: var(--brand-soft); border: 1px solid var(--brand-border); padding: 2px 7px; border-radius: 5px; }
+    .meta-list { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; }
+    .meta-list li { margin: 4px 0; }
+    .arm-col { border: 1px solid var(--line-1); border-radius: var(--r-md); overflow: hidden; background: var(--bg-surface); }
+    .arm-col-head { padding: 10px 14px; font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-1); }
+    .arm-col-body { padding: 14px; font-size: 13.5px; }
+    @media (max-width: 980px) { .grid-2, .grid-3, .funnel { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span><strong>UI 主题与四视图结构预览</strong> · 配色方案：Midnight Navy 顶栏 + Porcelain 浅灰底 + Institutional Teal 自研主色 + 四色语义模块体系（纯离线，零外链）。</span>
+    <span class="mono">web/shared/theme.css</span>
+  </div>
+
+  <header class="tg-topbar">
+    <a class="tg-brand" href="#arch" data-tab="arch">
+      <span class="tg-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </span>
+      TimeGuard-RAG
+      <span class="tg-brand-sub">企业财报问答与可核验计算</span>
+    </a>
+
+    <nav class="tg-nav" role="tablist" aria-label="主视图切换">
+      <button type="button" class="tg-nav-item active" role="tab" aria-selected="true" data-tab="arch">1. 架构流程</button>
+      <button type="button" class="tg-nav-item" role="tab" aria-selected="false" data-tab="ask">2. 财报问答模拟</button>
+      <button type="button" class="tg-nav-item" role="tab" aria-selected="false" data-tab="bench">3. 实验设计与指标</button>
+      <button type="button" class="tg-nav-item" role="tab" aria-selected="false" data-tab="trace">4. 逐题深度回放</button>
+    </nav>
+
+    <div class="tg-top-meta">
+      <span class="tg-mode-pill">6.2 五组冻结 · 离线可演示</span>
+    </div>
+  </header>
+
+  <!-- ==================== 视图 1：架构流程 ==================== -->
+  <main id="view-arch" class="tg-container">
+    <section class="tg-hero">
+      <p class="tg-kicker">FINANCEBENCH 150 · 84 FILINGS · VERIFIABLE FINANCIAL AGENT</p>
+      <h1>从「答得像」到「证据可追溯、计算可复验」</h1>
+      <p class="tg-hero-lead">
+        基于 RAGFlow v0.27.3 混合检索与原生研究底座，自研<strong>公司与披露日时态门控</strong>、<strong>双 Agent 缺项补搜</strong>、<strong>按需 PDF 原页回读</strong>与 <strong>LangGraph + Decimal 确定性计算核验</strong>。在 FinanceBench 公开 150 题上，答对且引用支持率由 <strong>10.7% (16/150)</strong> 提升至 <strong>57.3% (86/150)</strong>。
+      </p>
+    </section>
+
+    <section class="tg-kpi-grid" aria-label="核心实验指标">
+      <article class="tg-kpi">
+        <span class="tg-kpi-label">联合达标（答对且引用支持）</span>
+        <div class="tg-kpi-value">86 / 150 <span class="tg-pill tg-pill-ok">+46.7 pp</span></div>
+        <span class="tg-kpi-foot">同配置上游 RAGFlow 为 16/150 · 95% CI [38.0, 55.3]</span>
+      </article>
+      <article class="tg-kpi" data-tone="pdf">
+        <span class="tg-kpi-label">按需 PDF 原页回读净收益（D vs B）</span>
+        <div class="tg-kpi-value">40 → 86 <span class="tg-pill tg-pill-pdf">+46 题 / 0 退步</span></div>
+        <span class="tg-kpi-foot">92 题送达 182 页原页 · 额外中位耗时 61.07s</span>
+      </article>
+      <article class="tg-kpi" data-tone="calc">
+        <span class="tg-kpi-label">冻结语料与索引完整性审计</span>
+        <div class="tg-kpi-value">84 份 <span class="tg-pill tg-pill-calc">33,109 片段</span></div>
+        <span class="tg-kpi-foot">32 家公司 · 12,013 页 · 8,000 token 证据预算</span>
+      </article>
+      <article class="tg-kpi" data-tone="time">
+        <span class="tg-kpi-label">自动化工程与边界检查</span>
+        <div class="tg-kpi-value">20 / 20 <span class="tg-pill tg-pill-time">全部通过</span></div>
+        <span class="tg-kpi-foot">覆盖披露日边界、Decimal 校验、幂等熔断与断点续跑</span>
+      </article>
+    </section>
+
+    <section class="tg-card">
+      <div class="tg-card-header">
+        <div>
+          <h2 class="tg-card-title">核心模块端到端执行链路（点击任意节点查看实现细节）</h2>
+          <p class="tg-card-sub">色彩严格区分「开源底座」与「自研增强层」，面试时可直接按序展开。</p>
+        </div>
+        <div class="tg-legend">
+          <span class="tg-pill tg-pill-base">RAGFlow 原生底座</span>
+          <span class="tg-pill tg-pill-time">时态范围门控</span>
+          <span class="tg-pill tg-pill-brand">双 Agent 缺项补搜</span>
+          <span class="tg-pill tg-pill-pdf">按需 PDF 回读</span>
+          <span class="tg-pill tg-pill-calc">核验计算与服务</span>
+        </div>
+      </div>
+
+      <div class="tg-flow-track" id="arch-nodes"></div>
+      <div class="tg-node-inspector" id="arch-inspector"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 视图 2：财报问答模拟 ==================== -->
+  <section id="view-ask" class="tg-workbench" hidden>
+    <aside class="tg-wb-rail">
+      <div class="row-between">
+        <strong style="font-size:13.5px;">面试精选演示剧本</strong>
+        <span class="tg-pill tg-pill-brand">6 场景</span>
+      </div>
+      <button type="button" class="preset-card active" data-preset="verizon">
+        <div class="row-between"><span class="preset-title">#02024 Verizon 退休福利</span><span class="tg-pill tg-pill-pdf">筛选+PDF协同</span></div>
+        <span class="preset-sub">先筛选将 PDF 回读定位从 p.36-37 纠正至 p.94-95，仅 D 组达标。</span>
+      </button>
+      <button type="button" class="preset-card" data-preset="cutoff">
+        <div class="row-between"><span class="preset-title">3M 历史披露日时间旅行</span><span class="tg-pill tg-pill-time">TimeGuard 特色</span></div>
+        <span class="preset-sub">切换 as_of = 2019-02-06 vs 02-07，实时演示防未来信息泄漏。</span>
+      </button>
+      <button type="button" class="preset-card" data-preset="calc">
+        <div class="row-between"><span class="preset-title">3M 营收增长率 Decimal 验算</span><span class="tg-pill tg-pill-calc">LangGraph+核验</span></div>
+        <span class="preset-sub">展示 LLM 提取操作数 → 行列/币种/单位校验 → 确定性 3.50% 计算。</span>
+      </button>
+      <button type="button" class="preset-card" data-preset="clarify">
+        <div class="row-between"><span class="preset-title">#00288 缺公司先追问续接</span><span class="tg-pill tg-pill-base">会话与容错</span></div>
+        <span class="preset-sub">首轮识别缺公司拦截零检索，补充 Best Buy 后多轮续接查数。</span>
+      </button>
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line-1);font-size:12px;color:var(--ink-3);">
+        完整版此栏下方附带 150 题中英文别名搜索框（沃尔玛 / 百事 / 存货 / 养老金等）。
+      </div>
+    </aside>
+
+    <div class="tg-wb-main">
+      <div class="tg-param-bar">
+        <label class="tg-param-group">
+          运行模式
+          <select class="tg-select">
+            <option selected>离线实录演示（6.2 完整版 D）</option>
+            <option>实时直连本机 FastAPI (/turn)</option>
+          </select>
+        </label>
+        <label class="tg-param-group">
+          历史截止日 <code class="mono">as_of</code>
+          <select class="tg-select" id="cutoff-select">
+            <option value="none">不限（按最新公开财报）</option>
+            <option value="2019-02-06">2019-02-06（3M 10-K 披露前一日）</option>
+            <option value="2019-02-07" selected>2019-02-07（3M 10-K 披露当日）</option>
+          </select>
+        </label>
+        <span class="tg-pill tg-pill-ok" style="margin-left:auto;">8,000 token 证据预算内</span>
+      </div>
+
+      <div class="cutoff-box" id="cutoff-demo"></div>
+
+      <div class="chat-user">
+        What are the expected benefit payments for Verizon's pension and other postretirement benefit plans in 2024?
+      </div>
+
+      <div class="chat-assistant">
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>TimeGuard-RAG 完整版 D</strong>
+            <span class="tg-pill tg-pill-ok">模型盲评：答对 ✓</span>
+            <span class="tg-pill tg-pill-ok">引用支持 ✓</span>
+          </div>
+          <span class="mono muted" style="font-size:12px;">FB-02024 · VERIZON_2021_10K</span>
+        </div>
+
+        <details class="tg-trace-strip" open>
+          <summary style="font-size:13px;font-weight:700;cursor:pointer;">执行链路轨迹（5 步 · 补搜 1 次 · 回读原页 2 页）</summary>
+          <div class="tg-trace-steps">
+            <span class="tg-trace-chip"><span class="tg-pill tg-pill-time">1</span> 公司锁定：Verizon（允许 2 份）</span>
+            <span class="tg-trace-chip"><span class="tg-pill tg-pill-base">2</span> RAGFlow 原生研究与期间重排</span>
+            <span class="tg-trace-chip"><span class="tg-pill tg-pill-brand">3</span> 双 Agent 缺项检查 + 定向补搜 1 次</span>
+            <span class="tg-trace-chip"><span class="tg-pill tg-pill-pdf">4</span> 按需回读 PDF 第 94–95 页</span>
+            <span class="tg-trace-chip"><span class="tg-pill tg-pill-calc">5</span> 实收引用映射核验通过</span>
+          </div>
+        </details>
+
+        <div style="font-size:14.5px;line-height:1.7;">
+          According to Verizon's FY2021 Form 10-K, total expected benefit payments for 2024 are <strong>$1,959 million</strong> <span class="cite active" data-cite="5" role="button" tabindex="0">[5]</span>, comprising:
+          <ul style="margin:6px 0 0;padding-left:20px;">
+            <li><strong>Pension benefits:</strong> $1,097 million <span class="cite" data-cite="5" role="button" tabindex="0">[5]</span></li>
+            <li><strong>Health Care and Life Insurance benefits:</strong> $862 million <span class="cite" data-cite="5" role="button" tabindex="0">[5]</span></li>
+          </ul>
+        </div>
+
+        <div class="tg-calc-card">
+          <div class="row-between">
+            <strong style="font-size:13px;color:var(--layer-calc);">Decimal 确定性核验示意（LangGraph 工具链）</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="tg-pill tg-pill-ok">✓ 年份列 2024 匹配</span>
+              <span class="tg-pill tg-pill-ok">✓ 币种 USD / 百万</span>
+              <span class="tg-pill tg-pill-ok">✓ 原文逐行回读一致</span>
+            </div>
+          </div>
+          <div class="tg-calc-formula">Decimal("1097") + Decimal("862") = 1,959 USD millions</div>
+          <div style="font-size:12px;color:var(--ink-2);">
+            对比效果：仅开 PDF 回读的 C 组错误定位到 p.36–37；先做双 Agent 事实筛选与补搜后，D 组成功锁定 Note 11 养老金与医疗福利表 p.94–95。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tg-wb-drawer" aria-label="引用原文核验抽屉">
+      <div class="row-between">
+        <strong style="font-size:14.5px;">引用原文核验抽屉</strong>
+        <span class="tg-pill tg-pill-pdf">来自按需 PDF 回读</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="tg-pill tg-pill-brand">编号 [5]</span>
+        <span class="tg-pill tg-pill-base">VERIZON_2021_10K.pdf</span>
+        <span class="tg-pill tg-pill-ok">物理第 94–95 页 · 完整送达</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--ink-3);">
+        点击正文中任意 <code class="mono">[n]</code> 引用号，右侧常驻抽屉即时切换对应原文与核验状态，不再用弹窗遮挡正文对比。
+      </div>
+      <pre class="tg-excerpt">Estimated Future Benefit Payments (dollars in millions)
+
+Year    Pension    Health Care &amp; Life
+----    -------    ------------------
+2022    $ 1,354    $ 889
+2023      1,116      880
+2024      1,097      862   &lt;-- 命中行（总额 $1,959M）
+2025      1,098      858</pre>
+      <div style="font-size:12px;color:var(--ink-3);border-top:1px solid var(--line-1);padding-top:10px;">
+        <strong>证据状态：</strong>与索引原文 SHA-256 一致，未因 8,000 token 上限被截断。
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== 视图 3：实验设计与指标 ==================== -->
+  <main id="view-bench" class="tg-container stack" hidden>
+    <div class="grid-2">
+      <section class="tg-card">
+        <div class="tg-card-header">
+          <div>
+            <h2 class="tg-card-title">6.2 五组配对消融对比（N = 150）</h2>
+            <p class="tg-card-sub">同索引（84 份财报）、同模型（gpt-6.2-sol/low）、同盲评裁判（medium），未知保留分母。</p>
+          </div>
+          <div class="tg-legend">
+            <span class="tg-pill tg-pill-brand">联合达标（答对且引对）</span>
+            <span class="tg-pill tg-pill-base">仅答案正确</span>
+          </div>
+        </div>
+        <div id="arm-bars"></div>
+      </section>
+
+      <section class="tg-card">
+        <div class="tg-card-header">
+          <div>
+            <h2 class="tg-card-title">质量 vs 耗时 / PDF 页数权衡（Pareto 视角）</h2>
+            <p class="tg-card-sub">先筛选后回读（D）比盲目回读（C）少触发 32 次 PDF 回读、少送 59 页，联合达标净增 +10 题。</p>
+          </div>
+        </div>
+        <svg viewBox="0 0 460 255" width="100%" role="img" aria-label="五组质量与中位耗时散点图" style="display:block;">
+          <rect x="48" y="14" width="394" height="196" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+          <!-- 网格线 -->
+          <line x1="48" y1="63" x2="442" y2="63" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+          <line x1="48" y1="112" x2="442" y2="112" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+          <line x1="48" y1="161" x2="442" y2="161" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+          <!-- Y 轴标签（联合达标率 0%..60%） -->
+          <text x="40" y="213" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">0%</text>
+          <text x="40" y="164" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">20%</text>
+          <text x="40" y="115" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">40%</text>
+          <text x="40" y="66" text-anchor="end" font-size="10.5" fill="#64748b" font-family="monospace">60%</text>
+          <!-- X 轴标签（中位耗时 250s..650s） -->
+          <text x="80" y="229" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">300s</text>
+          <text x="198" y="229" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">400s</text>
+          <text x="316" y="229" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">500s</text>
+          <text x="430" y="229" text-anchor="middle" font-size="10.5" fill="#64748b" font-family="monospace">600s</text>
+          <text x="245" y="248" text-anchor="middle" font-size="11" fill="#475569">单题作答中位耗时（秒，含 CLI 桥接与并发等待）</text>
+          <!-- 演进箭头 B -> D -->
+          <path d="M 328 144 Q 380 110 418 71" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <text x="348" y="96" font-size="10.5" font-weight="700" fill="#b45309">+46题 / 0退步</text>
+          <!-- 点位：X = 48 + (sec-270)/350*380, Y = 210 - (pct/65)*190 -->
+          <!-- A: 304s, 7.3% -->
+          <circle cx="85" cy="189" r="7" fill="#94a3b8" stroke="#fff" stroke-width="2"/>
+          <text x="85" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">A (11)</text>
+          <!-- R: 350s, 10.7% -->
+          <circle cx="135" cy="179" r="7" fill="#475569" stroke="#fff" stroke-width="2"/>
+          <text x="148" y="170" font-size="11" font-weight="700" fill="#334155">R 原生 (16)</text>
+          <!-- B: 510s, 26.7% -->
+          <circle cx="328" cy="144" r="8" fill="#0d9488" stroke="#fff" stroke-width="2"/>
+          <text x="328" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">B 仅筛选 (40)</text>
+          <!-- C: 487s, 50.7% -->
+          <circle cx="298" cy="86" r="9" fill="#d97706" stroke="#fff" stroke-width="2"/>
+          <text x="242" y="81" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">C 仅PDF (76 · 241页)</text>
+          <!-- D: 591s, 57.3% -->
+          <circle cx="420" cy="69" r="10.5" fill="#0f766e" stroke="#99f6e4" stroke-width="3"/>
+          <text x="396" y="49" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f766e">D 完整版 (86 · 182页)</text>
+        </svg>
+      </section>
+    </div>
+
+    <section class="tg-card">
+      <div class="tg-card-header">
+        <div>
+          <h2 class="tg-card-title">20 项工程能力自动化核验（F01–F20）</h2>
+          <p class="tg-card-sub">补足 FinanceBench 公开题难以单独验证的入库审计、披露日边界、Decimal 计算与会话容错。</p>
+        </div>
+        <span class="tg-pill tg-pill-ok">20 / 20 PASS · financebench-checks-20261125-v2.json</span>
+      </div>
+      <div class="tg-checks-grid">
+        <div class="tg-check-group">
+          <strong>入库与混合检索</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F01 原件页定位 ✓</span><span class="tg-pill tg-pill-ok">F02 DeepDOC+BGE+ES ✓</span></div>
+        </div>
+        <div class="tg-check-group">
+          <strong>公司与披露日门控</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F03 披露前一日排除 ✓</span><span class="tg-pill tg-pill-ok">F04 披露当日纳入 ✓</span><span class="tg-pill tg-pill-ok">F05 跨界重放 ✓</span><span class="tg-pill tg-pill-ok">F06 歧义保守处理 ✓</span></div>
+        </div>
+        <div class="tg-check-group">
+          <strong>双 Agent 缺项补搜</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F07 足够即停 ✓</span><span class="tg-pill tg-pill-ok">F08 旧池回用 ✓</span><span class="tg-pill tg-pill-ok">F09 限域单次补搜 ✓</span><span class="tg-pill tg-pill-ok">F10 超时安全回退 ✓</span></div>
+        </div>
+        <div class="tg-check-group">
+          <strong>原文核验与 Decimal 计算</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F11 裁剪引用拦截 ✓</span><span class="tg-pill tg-pill-ok">F12 3M 3.50%复算 ✓</span><span class="tg-pill tg-pill-ok">F13 17项误口径拦截 ✓</span><span class="tg-pill tg-pill-ok">F14 缺参澄清 ✓</span></div>
+        </div>
+        <div class="tg-check-group">
+          <strong>FastAPI 会话与容错</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F15 多轮续接回看 ✓</span><span class="tg-pill tg-pill-ok">F16 幂等与重启复查 ✓</span><span class="tg-pill tg-pill-ok">F17 429限流与熔断 ✓</span></div>
+        </div>
+        <div class="tg-check-group">
+          <strong>证据追踪与评测纪律</strong>
+          <div class="tg-check-chips"><span class="tg-pill tg-pill-ok">F18 三层证据还原 ✓</span><span class="tg-pill tg-pill-ok">F19 断点续跑指纹 ✓</span><span class="tg-pill tg-pill-ok">F20 金标隔离边界 ✓</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 视图 4：逐题深度回放 ==================== -->
+  <main id="view-trace" class="tg-container stack" hidden>
+    <section class="tg-card">
+      <div class="tg-card-header">
+        <div>
+          <h2 class="tg-card-title">逐题深度回放 · 6.2 五组筛选与三层证据流漏斗示意</h2>
+          <p class="tg-card-sub">将原有 6 步回放接入统一配色，并新增按 6.2 五组结论一键筛选与证据损耗漏斗。</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="tg-btn tg-btn-primary tg-btn-sm">PDF 救回 (46)</button>
+          <button type="button" class="tg-btn tg-btn-sm">仅 D 达标 (11)</button>
+          <button type="button" class="tg-btn tg-btn-sm">D 胜 C (21)</button>
+          <button type="button" class="tg-btn tg-btn-sm">D 负 C 退步 (11)</button>
+        </div>
+      </div>
+
+      <div class="funnel" style="margin-bottom:16px;">
+        <div class="funnel-step"><div class="funnel-val">20</div><div class="funnel-lbl">1. 限域候选池</div></div>
+        <div class="funnel-step"><div class="funnel-val">4</div><div class="funnel-lbl">2. 事实筛选选中</div></div>
+        <div class="funnel-step" style="border-color:var(--brand-border);background:var(--brand-soft);"><div class="funnel-val" style="color:var(--brand);">4</div><div class="funnel-lbl">3. 8k 预算完整送达</div></div>
+        <div class="funnel-step" style="border-color:var(--layer-pdf-border);background:var(--layer-pdf-bg);"><div class="funnel-val" style="color:var(--layer-pdf);">+2 页</div><div class="funnel-lbl">4. 按需 PDF 原页</div></div>
+        <div class="funnel-step" style="border-color:var(--ok-border);background:var(--ok-bg);"><div class="funnel-val" style="color:var(--ok);">100%</div><div class="funnel-lbl">5. 回答引用映射通过</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="arm-col">
+          <div class="arm-col-head" style="background:var(--layer-base-bg);">
+            <span>对照组 · RAGFlow 原生研究</span>
+            <span class="tg-pill tg-pill-bad">答案 ✗ · 引用 ✗</span>
+          </div>
+          <div class="arm-col-body">
+            用中性石板灰蓝承载原生参照，弱化视觉噪声，方便面试官快速对照左侧缺失的证据与未映射的黄色引用。
+          </div>
+        </div>
+        <div class="arm-col" style="border-color:var(--brand-border);">
+          <div class="arm-col-head" style="background:var(--brand-soft);color:var(--brand-dark);">
+            <span>实验组 · TimeGuard 增强链路</span>
+            <span class="tg-pill tg-pill-ok">答案 ✓ · 引用 ✓</span>
+          </div>
+          <div class="arm-col-body">
+            用翡翠青与琥珀金突出显示「缺项检查」「同范围单次补搜」「PDF 物理页回读」和「中文典型题复核批注」。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll("[data-tab]");
+      const views = ["arch", "ask", "bench", "trace"];
+      function showTab(name) {
+        views.forEach(v => {
+          document.getElementById("view-" + v).hidden = v !== name;
+        });
+        document.querySelectorAll(".tg-nav-item").forEach(btn => {
+          const on = btn.dataset.tab === name;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-selected", String(on));
+        });
+      }
+      tabs.forEach(el => el.addEventListener("click", e => {
+        e.preventDefault();
+        showTab(el.dataset.tab);
+      }));
+
+      // 架构交互节点
+      const nodes = [
+        {
+          no: "01", title: "DeepDOC 入库与索引审计", layer: "base", layerName: "RAGFlow 底座 + 审计",
+          short: "84 份财报 / 12,013 页 / 33,109 片段",
+          file: "backend/timeguard/indexing/audit_index.py",
+          why: "单纯“解析成功”会隐藏漏页与重复块计数；通过按任务重建连续页段并校验唯一片段 ID 与位置摘要，确保底层证据可追溯到 PDF 物理页。",
+          points: ["BGE-small-en-v1.5 向量化 + Elasticsearch 词项/向量混合检索", "保留表格标题、表头与单元格位置坐标", "F01–F02 工程检查全部通过"]
+        },
+        {
+          no: "02", title: "公司别名与披露日门控", layer: "time", layerName: "时态门控",
+          short: "防跨公司串数 & 防未来信息泄漏",
+          file: "backend/timeguard/retrieval/scope.py",
+          why: "2022 年报可能重列 2020 年数据；必须将“数据所属期间”与“实际披露日 (as_of)”分离，严禁从财年反推披露日。",
+          points: ["解析公司别名（3M / CVS / J&J 等）、财年、季度与 YYYY-MM-DD 截止日", "正文期间命中优先排序，报告年仅作同分辅助", "无法确认公司时零检索直接追问澄清（F03–F06）"]
+        },
+        {
+          no: "03", title: "原生 Agentic 混合研究", layer: "base", layerName: "RAGFlow 底座",
+          short: "规范化问句 → 多路检索 → 8k 预算装包",
+          file: "RAGFlow v0.27.3 (冻结提交 8090ffd8)",
+          why: "复用开源成熟的查询规范化、检索与充分性判断，将项目精力集中在财报场景最致命的证据残缺与引用错配问题上。",
+          points: ["五组实验共用同一索引、同一模型与 8,000 token 证据篇幅上限", "实测 150 题原生组仅 16/150 联合达标，40 题原生无证据"]
+        },
+        {
+          no: "04", title: "双 Agent 缺项检查与补搜", layer: "brand", layerName: "TimeGuard 自研",
+          short: "复查 20 块旧池 → 限域补搜至多 1 次",
+          file: "backend/timeguard/research/live_finance.py",
+          why: "原生 top-k 易截断关键行或返回摘要碎片。先由问答 Agent 标缺项，筛选 Agent 回读索引原文，仍缺才在合法范围内补搜一次。",
+          points: ["B vs A 无 PDF 时联合达标净增 +29 题（11 → 40）", "与 PDF 协同后少触发 32 次回读、少送 59 页原页", "校验不过或超时自动回退原生选块（F07–F10）"]
+        },
+        {
+          no: "05", title: "按需回读 PDF 原页重答", layer: "pdf", layerName: "按需 PDF 回读",
+          short: "40 → 86 联合达标（+46 救回 / 0 退步）",
+          file: "backend/timeguard/research/pdf_excerpt.py",
+          why: "当草稿仍缺少完整财务报表、年份列或千/百万单位时，按缺失词 IDF 定位允许 PDF 的连续两页原版布局文本并重答。",
+          points: ["150 题触发 97 次，92 题送达 182 页物理原页", "D vs B 联合救回 46 题且 0 退步，是最大单模块增益", "Verizon #02024 展示了先筛选如何把定位页从 p.36 修正至 p.94"]
+        },
+        {
+          no: "06", title: "证据核验 · Decimal · 会话服务", layer: "calc", layerName: "核验计算与服务",
+          short: "行列/单位核对 + 确定性计算 + 幂等熔断",
+          file: "backend/timeguard/evidence/operands.py & server/app.py",
+          why: "防止 LLM 算术幻觉、年份串列与单位错配；通过 FastAPI + SQLite 提供可续接的多轮问答与工程容错。",
+          points: ["LangGraph 编排 + Pydantic 严格参数校验 + Decimal 确定性计算", "SQLite WAL 会话持久化、request_id 幂等重放、revision 乐观锁", "并发容量 429、连续失败熔断 503 冷却探测（F11–F20）"]
+        }
+      ];
+
+      let activeNode = 3;
+      function renderArch() {
+        const track = document.getElementById("arch-nodes");
+        track.innerHTML = nodes.map((n, i) => `
+          <button type="button" class="tg-node" aria-pressed="${i === activeNode}" data-idx="${i}">
+            <div class="tg-node-num"><span>STEP ${n.no}</span><span class="tg-pill tg-pill-${n.layer}">${n.layerName}</span></div>
+            <div class="tg-node-title">${n.title}</div>
+            <div class="tg-node-desc">${n.short}</div>
+          </button>
+        `).join("");
+        track.querySelectorAll(".tg-node").forEach(btn => {
+          btn.addEventListener("click", () => { activeNode = Number(btn.dataset.idx); renderArch(); });
+        });
+        const cur = nodes[activeNode];
+        document.getElementById("arch-inspector").innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <span class="tg-pill tg-pill-${cur.layer}">STEP ${cur.no} · ${cur.layerName}</span>
+              <code class="code-path">${cur.file}</code>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:16px;">${cur.title}</h3>
+            <p style="margin:0;color:var(--ink-2);font-size:13.5px;">${cur.why}</p>
+          </div>
+          <div>
+            <strong style="font-size:13px;color:var(--ink-1);">关键工程实现与实测证据</strong>
+            <ul class="meta-list">${cur.points.map(p => `<li>${p}</li>`).join("")}</ul>
+          </div>
+        `;
+      }
+      renderArch();
+
+      // 披露日门控互动演示
+      const cutoffSelect = document.getElementById("cutoff-select");
+      function renderCutoff() {
+        const v = cutoffSelect.value;
+        const box = document.getElementById("cutoff-demo");
+        if (v === "2019-02-06") {
+          box.innerHTML = `<strong>时态门控生效（as_of = 2019-02-06）</strong> · 3M 2018 年报实际披露日为 <code class="mono">2019-02-07</code>，早一天自动拦截以防未来信息泄漏：<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><span class="doc-pill-block">✗ 3M_2018_10K (2019-02-07)</span><span class="doc-pill-block">✗ 3M_2022_10K (2023-02-08)</span><span class="doc-pill-block">✗ 3M_2023Q2_10Q (2023-07-25)</span></div>`;
+        } else if (v === "2019-02-07") {
+          box.innerHTML = `<strong>时态门控生效（as_of = 2019-02-07）</strong> · 披露当日纳入 2018 年报，同时排除后续可能含重列数字的 2022/2023 财报：<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><span class="doc-pill-allow">✓ 3M_2018_10K (2019-02-07)</span><span class="doc-pill-block">✗ 3M_2022_10K (2023-02-08)</span><span class="doc-pill-block">✗ 3M_2023Q2_10Q (2023-07-25)</span></div>`;
+        } else {
+          box.innerHTML = `<strong>常规检索模式（无历史截止日约束）</strong> · 按公司别名限定范围后，优先按正文命中财年与季度排序。`;
+        }
+      }
+      cutoffSelect.addEventListener("change", renderCutoff);
+      renderCutoff();
+
+      // 剧本卡片与引用高亮微交互
+      document.querySelectorAll(".preset-card").forEach(card => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".preset-card").forEach(c => c.classList.remove("active"));
+          card.classList.add("active");
+          if (card.dataset.preset === "cutoff") {
+            cutoffSelect.value = cutoffSelect.value === "2019-02-06" ? "2019-02-07" : "2019-02-06";
+            renderCutoff();
+          }
+        });
+      });
+      document.querySelectorAll("[data-cite]").forEach(c => {
+        c.addEventListener("click", () => {
+          document.querySelectorAll("[data-cite]").forEach(x => x.classList.remove("active"));
+          c.classList.add("active");
+        });
+      });
+
+      // 6.2 五组柱状图
+      const arms = [
+        { k: "R · 上游原版", joint: 16, ans: 23, color: "#64748b" },
+        { k: "A · 项目基础版", joint: 11, ans: 19, color: "#94a3b8" },
+        { k: "B · 仅筛选补搜", joint: 40, ans: 51, color: "#0d9488" },
+        { k: "C · 仅PDF回读", joint: 76, ans: 84, color: "#d97706" },
+        { k: "D · 完整版", joint: 86, ans: 93, color: "#0f766e" }
+      ];
+      document.getElementById("arm-bars").innerHTML = arms.map(a => `
+        <div class="bar-row">
+          <strong style="font-size:13px;">${a.k}</strong>
+          <div class="bar-tracks">
+            <div class="bar-track" title="联合达标 ${a.joint}/150"><div class="bar-fill" style="width:${(a.joint/150*100).toFixed(1)}%;background:${a.color};"></div></div>
+            <div class="bar-track" title="答案正确 ${a.ans}/150"><div class="bar-fill" style="width:${(a.ans/150*100).toFixed(1)}%;background:#cbd5e1;"></div></div>
+          </div>
+          <div class="mono" style="text-align:right;font-size:12.5px;"><strong>${a.joint}</strong> / ${a.ans}</div>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

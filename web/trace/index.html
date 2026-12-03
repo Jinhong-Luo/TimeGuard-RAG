@@ -8,9 +8,26 @@
 <!--STYLE-->
 </head>
 <body>
-<header class="tg-topbar"><nav class="tg-nav"><a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=arch">架构流程</a><a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=ask">财报问答</a><a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=bench">实验看板</a><b class="tg-nav-item active">逐题回放</b></nav></header><header class="top">
-  <div class="brand">TimeGuard <small>开发者 · 逐题回放</small></div>
-  <nav><a href="benchmark.html">6.2 五组结果</a>　<a id="user-view" href="TimeGuard-RAG-财报问答.html">打开用户问答 ↗</a></nav>
+<header class="tg-topbar">
+  <a class="tg-brand" href="TimeGuard-RAG-面试展示台.html#tab=arch">
+    <span class="tg-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </span>
+    TimeGuard-RAG
+    <span class="tg-brand-sub">开发者 · 150 题逐题回放</span>
+  </a>
+  <nav class="tg-nav" aria-label="主视图切换">
+    <a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=arch">1. 架构流程</a>
+    <a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=ask">2. 财报问答模拟</a>
+    <a class="tg-nav-item" href="TimeGuard-RAG-面试展示台.html#tab=bench">3. 实验设计与指标</a>
+    <span class="tg-nav-item active" aria-current="page">4. 逐题深度回放</span>
+  </nav>
+  <div class="tg-top-meta">
+    <a class="tg-btn tg-btn-sm" id="user-view" href="TimeGuard-RAG-财报问答.html" style="background:rgba(255,255,255,.08);color:#e2e8f0;border-color:rgba(148,163,184,.28);">打开本题问答 ↗</a>
+  </div>
 </header>
 <main class="layout">
   <aside class="picker" id="picker" aria-label="题库">
@@ -19,11 +36,12 @@
       <div class="picker-head">
         <div class="filters">
           <label class="wide">搜索题号、公司或题干<input id="f-text" type="search" placeholder="例如 01079、Amcor、working capital" autocomplete="off"></label>
-          <details class="wide filter-more"><summary>筛选题库</summary><div class="filters">
+          <details class="wide filter-more" open><summary>筛选题库</summary><div class="filters">
           <label>分组<select id="f-split"></select></label>
           <label>题型<select id="f-type"></select></label>
           <label>公司<select id="f-company"></select></label>
-          <label>6.2 五组筛选<select id="f-five62"><option value="">全部</option><option value="db_rescue">D 相对 B 救回</option><option value="dr_rescue">D 相对 R 救回</option><option value="d_only">消融四组中仅 D 达标</option><option value="dc_rescue">D 相对 C 救回</option><option value="dc_regress">D 相对 C 退步</option><option value="pdf_trigger">D 触发 PDF</option><option value="spot">典型复核</option></select></label><label>历史两组对比<select id="f-cmp"></select></label>
+          <label>6.2 五组筛选<select id="f-five62"><option value="">全部题目 (150)</option><option value="db_rescue">D 相对 B 救回 · PDF 收益 (46)</option><option value="dr_rescue">D 相对 R 救回 · 净胜原生 (71)</option><option value="d_only">仅 D 达标 · 双模块协同 (11)</option><option value="dc_rescue">D 相对 C 救回 · 筛选收益 (21)</option><option value="dc_regress">D 相对 C 退步 · 误差复盘 (11)</option><option value="pdf_trigger">D 触发 PDF 回读 (97)</option><option value="spot">典型复核代表题 (9)</option></select></label>
+          <label>历史两组对比<select id="f-cmp"></select></label>
           </div></details>
         </div>
       </div>

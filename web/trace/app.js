@@ -339,7 +339,15 @@
       h("p", { class: "blk-sum" }, h("b", null, "候选池 " + arm.pool.length + " 块"), " → ", h("b", null, "选中 " + bl.length + " 块"), " → ",
         h("b", null, "完整送达 " + delivered(arm) + " 块"), h("span", { class: "muted" }, "(篇幅上限 " + num(META.budget) + " token)")));
     const mapping=(arm.judge || {}).mapping || {}, markers=mapping.marker_indexes || [];
-    box.append(h("p",null,"回答引用 "+markers.length+" 个编号 → 对回原文 "+markers.filter(n=>!isUnmapped(mapping,n)).length+" 个"));
+    const mappedOk = markers.filter(n=>!isUnmapped(mapping,n)).length;
+    box.append(h("div", { class: "tg-funnel" },
+      h("div", { class: "tg-funnel-step" }, h("b", null, String(arm.pool.length)), h("span", null, "1. 检索候选池")),
+      h("div", { class: "tg-funnel-step" }, h("b", null, String(bl.length)), h("span", null, "2. 选中进入装包")),
+      h("div", { class: "tg-funnel-step" }, h("b", null, String(delivered(arm))), h("span", null, "3. 8k 预算完整送达")),
+      h("div", { class: "tg-funnel-step" }, h("b", null, String(markers.length)), h("span", null, "4. 回答引用编号")),
+      h("div", { class: "tg-funnel-step" }, h("b", null, String(mappedOk)), h("span", null, "5. 成功对回原文"))
+    ));
+    box.append(h("p",{class:"muted",style:"margin:0 0 8px;font-size:.84rem"},"回答引用 "+markers.length+" 个编号 → 对回原文 "+mappedOk+" 个"));
     var chosen = {};
     bl.forEach(function (b) {
       chosen[b.id] = true;
@@ -510,9 +518,14 @@
         h("span", {class:"badge " + vc(arm.judge.answer_correct)}, "答案" + vt(arm.judge.answer_correct, "正确", "错误")),
         h("span", {class:"badge " + vc(arm.judge.citation_support)}, "引用" + vt(arm.judge.citation_support, "支持", "不足")));
     }
+    var spot = DATA.spotlights && DATA.spotlights[state.qid];
     root.replaceChildren(
       questionCard(q, d),
-      ...(q.five62 ? [fiveGroupCard(q.five62),h("p",null,(DATA.spotlights[state.qid] || {}).note || ""),h("h2",null,"2026-11-25 历史双组轨迹 · 评分独立于 6.2 五组冻结结果")] : []),
+      ...(q.five62 ? [
+        fiveGroupCard(q.five62),
+        spot ? h("div", {class: "tg-spotlight-note"}, h("b", null, "典型题复核批注（" + spot.comparison + "）"), spot.note) : null,
+        h("div", {class: "tg-divider-banner"}, h("b", null, "2026-11-25 历史双组六步轨迹"), h("span", null, "以下检索词、缺项筛选、8k 送达与引用映射详情来自历史双组批次，评分独立于上方 6.2 五组冻结结果"))
+      ] : []),
       h("div", {class: "result-strip"}, result(a0, "原版"), result(a1, "增强版")),
       jumps,
       step(1, "scope", "确定范围", "程序先从题干里认出公司、财年或季度、截止日期,只允许在这个范围的财报里找。", scopeBody(a0, a1)),

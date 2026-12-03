@@ -72,6 +72,18 @@ def load_showcase():
 def main():
     data = load()
     bench, filing_dates = load_showcase()
+    inc_path = HERE / "increment-results.json"
+    if inc_path.exists():
+        increment = json.loads(inc_path.read_text(encoding="utf-8"))
+        if set(increment["公开题"]) != set(data["questions"]) or any(
+            set(arms) != set("RABCDE") for arms in increment["公开题"].values()
+        ):
+            raise ValueError("增量公开题与冻结的六组题号不一致")
+        if len(increment["时点题"]) != 30 or any(
+            set(row["配置"]) != set("RABCDE") | {"D-no-asof"} for row in increment["时点题"].values()
+        ):
+            raise ValueError("时点实验位置不完整")
+        bench["increment"] = increment
     data["spotlights"] = bench["spotlights"]
     source = Path(os.environ.get("TIMEGUARD_FIVE62_DISPLAY", Path(HERE, "five62-display.json")))
     latest = json.loads(source.read_text(encoding="utf-8-sig"))
@@ -117,7 +129,17 @@ def main():
         for ident, entry in latest.items()
     ]
     calculation = json.loads((ROOT / "reports/r1-final.json").read_text(encoding="utf-8"))["app_check"]
-    bench["calculation"] = dict(answer=calculation["answers"][-1], check=calculation["business_check"])
+    http_trial_path = ROOT / "reports/agentic-app-http-20261111.json"
+    http_trial = json.loads(http_trial_path.read_text(encoding="utf-8")) if http_trial_path.exists() else None
+    bench["calculation"] = dict(
+        answer=calculation["answers"][-1],
+        states=calculation.get("states", []),
+        answers=calculation.get("answers", []),
+        usage=calculation.get("usage", []),
+        same_request_replay=calculation.get("same_request_replay", True),
+        check=calculation["business_check"],
+        http_trial=http_trial,
+    )
     bench["index"] = json.loads((ROOT / "reports/index_freeze.json").read_text(encoding="utf-8"))
     bench["splits"] = {ident: q["split"] for ident, q in data["questions"].items()}
     positions = json.loads((ROOT / "reports/FinanceBench/6.2五组/positions.json").read_text(encoding="utf-8"))
@@ -127,7 +149,7 @@ def main():
         stages = {}
         for key, arm in data["questions"][ident]["arms"].items():
             stages[key] = {"范围": arm.get("plan"), "检索与调用": arm.get("timeline"),
-                           "增强": arm.get("enhance"), "证据送达": [
+                           "增强": arm.get("enh"), "证据送达": [
                                {"编号": block["n"], "报告": block["doc"], "物理页": block["pages"],
                                 "完整送达": block["delivered"]} for block in arm["blocks"]],
                            "回答": arm["answer"], "引用映射": (arm.get("judge") or {}).get("mapping")}
