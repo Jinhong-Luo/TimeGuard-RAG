@@ -26,7 +26,7 @@ const architectureNodes = [
     why: "2022 年报可能重列 2020 年数据；必须将“数据所属期间”与“实际披露日 (as_of)”分离，严禁从财年反推披露日。",
     points: [
       "84/84 份财报全量绑定 SEC 官方披露日与冻结 PDF SHA-256，支持公司别名、财年与历史截止日过滤",
-      "30 题历史时点配对评测（含披露前一日与沃尔玛/耐克/摩根大通真实重列题）未来泄漏由 96.7%（29/30）降至 0%",
+      "30 题历史时点配对评测（含披露前一日与沃尔玛/耐克/摩根大通真实重列题）检索到未来文档的题数从 29/30 降到 0/30，引用从 16/30 降到 0/30",
       "合法窗口 10/10 全部送达目标原件，题干无法确定唯一公司时零检索直接追问澄清（F03–F06）"
     ],
     caseId: "time",
@@ -87,10 +87,10 @@ const architectureNodes = [
     layerName: "核验计算与服务",
     short: "行列/单位核对 + Fail-Safe 回退 + 幂等熔断",
     file: "backend/timeguard/evidence/operands.py & server/app.py",
-    why: "彻底防止 LLM 算术幻觉、年份串列与千/百万单位混算；核验未通过时自动安全回退，通过 FastAPI + SQLite WAL 提供可续接会话与熔断限流。",
+    why: "核对公式、年份列与千或百万的单位换算；核验未通过时自动安全回退，通过 FastAPI + SQLite WAL 提供可续接会话与熔断限流。",
     points: [
       "LangGraph 三节点编排（search_reports → select_operands → calculate）+ Pydantic 与 17 项误口径拦截",
-      "150 题端到端 E 组（85/150 vs D 86/150）：64 题计算中 5 题重答、59 题安全回退 D，精准定位 PDF 纯文本表格版面瓶颈",
+      "150 题端到端 E 组（85/150 vs D 86/150）：64 题计算中 5 题重答、59 题回退 D，核验覆盖率为 7.8%",
       "SQLite 持久化会话、request_id 幂等（409）、revision 乐观锁、429 限流与 503 熔断探测（F11–F20）"
     ],
     caseId: "decimal",
@@ -394,7 +394,7 @@ function renderIncrementalSection(stack) {
 
   const tNote = el(tCard, "div", null, "callout-info");
   tNote.style.marginTop = "12px";
-  tNote.textContent = "深层发现：在 B 类跨年重列题（0 泄漏）上，仅筛选补搜 B 组联合达标 6/10，而 D 组答对 7/10 却仅 1/10 引用达标——合法文档缩至单份早年报时，过度触发整页 PDF 回读反而稀释了原本结构清晰的表格块引用。";
+  tNote.textContent = "30 题中，D 常规联合通过 4 题，另有 5 题恰当拒答。重列的 10 题中，D 答案正确 7 题、引用充分 3 题、联合通过 1 题，B 联合通过 6 题。新增原页可能挤掉关键表行，原因尚待验证。";
 
   const tDet = el(tCard, "details", null, "tg-details");
   tDet.style.marginTop = "12px";
@@ -458,7 +458,7 @@ function renderIncrementalSection(stack) {
 
   const eNote = el(eCard, "div", null, "callout-warn");
   eNote.style.marginTop = "10px";
-  eNote.textContent = "工程结论：pdftotext -layout 抽出的多级表头/跨行折行纯文本导致严格行列对齐与逐字抄句拦截率达 92.2%（59/64），仅 1 题（#03718）退步，Fail-Safe 守住主盘，同时指明 V2 需改为入库期结构化表格 AST 坐标引用。";
+  eNote.textContent = "64 道计算候选题中，5 题通过核验并重答（7.8%），59 题回退（92.2%）。另有 86 题沿用 D。E 联合通过 85/150，比 D 少 1 题（03718）。回退率不能说明计算正确率。";
 
   const eDet = el(eCard, "details", null, "tg-details");
   eDet.style.marginTop = "12px";
@@ -484,7 +484,7 @@ function dashboard(p) {
   const tHead = el(topCard, "div", null, "tg-card-header");
   const tBox = el(tHead, "div");
   el(tBox, "h1", "6.2 五组配对消融 + 12/03 时态/计算增量看板", "tg-card-title");
-  el(tBox, "p", "同一 84 份财报索引、同一生成模型 (gpt-6.2-sol/low) 与独立盲评 (medium)，未知与异常严格保留在分母。", "tg-card-sub");
+  el(tBox, "p", "同一 84 份财报索引、同一生成模型 (gpt-6.2-sol/low) 与同系列模型盲评 (medium)，未知与异常严格保留在分母。", "tg-card-sub");
 
   const segBar = el(tHead, "div", null, "seg-bar");
   for (const [name, set] of Object.entries(bench.summary)) {
@@ -689,12 +689,12 @@ function dashboard(p) {
 
   // 边界与局限诚实提示
   const noteBox = el(stack, "div", null, "callout-warn");
-  noteBox.textContent = "适用范围与诚实边界：本页数据为独立模型盲评（12/03 Exp 2 独立人工盲审按计划跳过）。D−R 反映当前 CLI 模型桥（5,325 次请求）、上游研究超时预算与并发条件；全量 D−C 联合差值 95% 区间 [-0.67, 14.0] pp 包含零，筛选的核心工程价值体现在减少 32 次回读与 59 页原页送达；Exp 3（E=85 vs D=86）暴露纯文本 PDF 表格对严规则行列校验的高拦截率，Exp 4 证明披露日门控将未来泄漏从 29/30 压降至 0/30。";
+  noteBox.textContent = "本页采用同系列模型盲评，尚未完成独立人工盲审。R 有 106 次充分性判断缺少 HTTP 状态。D 对 B 改善 46 题、退步 0 题。D 对 C 净增 10 题，95% 区间为 −0.67 至 14.00 个百分点，少送 59 页但多输入约 477 万 token。离线耗时不能代表在线响应。";
 
   // 9 题典型复核精炼表
   const spotCard = el(stack, "section", null, "tg-card");
-  el(spotCard, "h2", "典型代表案例人工 trajectory 复核（9 题）", "tg-card-title");
-  el(spotCard, "p", "来自 reports/FinanceBench/6.2五组/典型题复核.md，可直接跳入问答演示或开发者全量回放。", "tg-card-sub");
+  el(spotCard, "h2", "9 道案例的证据链复盘（实验助手辅助）", "tg-card-title");
+  el(spotCard, "p", "来自 reports/FinanceBench/6.2五组/典型题复核.md，可直接跳入问答演示或历史双组回放。", "tg-card-sub");
   const spotRows = [["题号与公司", "五组比较结论", "轨迹核对摘要", "快速跳转"]];
   for (const [id, sp] of Object.entries(bench.spotlights)) {
     const acts = el(document.createElement("div"), "div", null, "btn-row");
@@ -774,8 +774,8 @@ function spotlightsView() {
   const hRow = el(headCard, "div", null, "tg-card-header");
   const hLeft = el(hRow, "div");
   el(hLeft, "h1", "代表性案例深度对比（9 题精选）", "tg-card-title");
-  el(hLeft, "p", "精选 9 道涵盖双 Agent 协同、PDF 页定位纠正、引用边界克制与典型退步归因的复核案例。查看全部 150 题完整原文与证据块请打开全量回放页。", "tg-card-sub");
-  link(hRow, "打开 150 题全量深度回放工作台 ↗", replay(""), "tg-btn tg-btn-primary");
+  el(hLeft, "p", "精选 9 道涵盖双 Agent 协同、PDF 页定位纠正、引用边界克制与典型退步归因的复核案例。历史双组回放来自另一批次，不能替代五组评分证据。", "tg-card-sub");
+  link(hRow, "打开历史双组回放（150 题） ↗", replay(""), "tg-btn tg-btn-primary");
 
   for (const [id, sp] of Object.entries(bench.spotlights)) {
     const c = el(stack, "article", null, "tg-card");
@@ -826,7 +826,7 @@ function spotlightsView() {
     const actions = el(c, "div", null, "btn-row");
     actions.style.marginTop = "12px";
     button(actions, "在财报问答中演示 →", () => route("ask", "q", id), "tg-btn tg-btn-primary tg-btn-sm");
-    link(actions, "打开全量 6 步逐题回放 ↗", replay(id), "tg-btn tg-btn-sm");
+    link(actions, "打开历史双组六步回放 ↗", replay(id), "tg-btn tg-btn-sm");
   }
 }
 

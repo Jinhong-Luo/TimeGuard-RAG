@@ -474,7 +474,7 @@ function ask(p) {
   verdictPill(aLeft, "引用支持", g.citation_support);
   if (g.pdf_pages.length) pill(aLeft, `PDF 回读 ${g.pdf_pages.length} 页`, "pdf");
   else if (g.pdf_trigger) pill(aLeft, "PDF 触发未送达", "warn");
-  link(aHead, "开发者 6 步对比 ↗", replay(q.id), "tg-btn tg-btn-sm");
+  link(aHead, "历史双组六步对比 ↗", replay(q.id), "tg-btn tg-btn-sm");
 
   // 五组对比微缩带
   const armsAll = bench.arms[q.id];
