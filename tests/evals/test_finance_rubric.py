@@ -51,6 +51,17 @@ class TestFinanceRubric(unittest.TestCase):
         self.assertEqual(parse("63%")[-1], parse("0.63×")[-1])
         self.assertEqual(parse("−3.7 days")[-1], parse("(88.8 hours)")[-1])
 
+    def test_qualified_percent(self):
+        for suffix in (" of revenue", " Year over Year"):
+            self.assertEqual(parse("−14.5%" + suffix)[0], Decimal("-14.5"))
+            self.assertEqual(parse("−14.5%" + suffix)[1:], parse("-1450 bps")[1:])
+            self.assertEqual(parse("8%" + suffix)[1:], parse("0.08")[1:])
+
+    def test_percent_keeps_ambiguous_phrases_out(self):
+        for value in ("8% of earnings", "8% or 9% of revenue", "8% year over year in 2020",
+                      "8 percentage points", "USD 8% of revenue", "8% of revenue growth"):
+            self.assertIsNone(parse(value))
+
     def test_oracle_variants(self):
         a = Anchor("1", "test", "FOO", self.claim, self.target, "million")
         b = replace(a, company="BAR", claim=replace(self.claim, citations=(("BAR_2019_10K.pdf", "other"),)))

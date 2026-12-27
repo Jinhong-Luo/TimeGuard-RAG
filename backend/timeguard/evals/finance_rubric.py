@@ -33,6 +33,8 @@ NUMBER = re.compile(
 UNITS = {
     "": ("ratio", 1), "×": ("ratio", 1), "x": ("ratio", 1), "times": ("ratio", 1),
     "%": ("ratio", "0.01"), "percent": ("ratio", "0.01"),
+    # 只读取已投影短答的数值。原句中的分母、比较基期仍由语义评审判断。
+    "% of revenue": ("ratio", "0.01"), "% year over year": ("ratio", "0.01"),
     "bps": ("ratio", "0.0001"), "basis points": ("ratio", "0.0001"),
     "days": ("time", 24), "hours": ("time", 1),
 }
