@@ -4,6 +4,8 @@
 
 RAGFlow v0.27.3 提供 DeepDOC 解析、BGE 向量化、Elasticsearch 混合检索和原生研究图。项目实现索引审计、范围约束、缺项筛选与补搜、PDF 原页回读、引用映射和配对评测。
 
+[原表取数工具与离线对照](docs/财报取数复核.md)　固定 64 道计算候选题的选数和实收材料，能逐项核对来源并执行算式的题数由 5 增至 11。包含把营业利润率误当成 EBITDA 利润率的反例。
+
 ## 一分钟看案例
 
 [离线演示](docs/interview/index.html) · [完整对照表与实验限制](docs/interview/README.md)
